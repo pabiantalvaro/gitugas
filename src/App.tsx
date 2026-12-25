@@ -15,8 +15,9 @@ import { useStore } from './store';
 type Dialog =
   | { type: 'member'; id: string }
   | { type: 'task'; id: string }
-  | { type: 'taskForm'; id?: string; dueIso?: string }
-  | { type: 'memberForm'; id?: string }
+  // fromDetail: return to the detail popup when the form is left.
+  | { type: 'taskForm'; id?: string; dueIso?: string; fromDetail?: boolean }
+  | { type: 'memberForm'; id?: string; fromDetail?: boolean }
   | { type: 'projectForm'; isNew: boolean };
 
 export function App() {
@@ -178,7 +179,7 @@ export function App() {
           member={member}
           tasks={project.tasks}
           onSelectTask={openTask}
-          onEdit={() => setDialog({ type: 'memberForm', id: member.id })}
+          onEdit={() => setDialog({ type: 'memberForm', id: member.id, fromDetail: true })}
           onDelete={() => deleteMember(member.id)}
           onClose={close}
         />
@@ -191,7 +192,7 @@ export function App() {
           members={project.members}
           store={store}
           onChangeStage={changeStage}
-          onEdit={() => setDialog({ type: 'taskForm', id: task.id })}
+          onEdit={() => setDialog({ type: 'taskForm', id: task.id, fromDetail: true })}
           onDelete={() => deleteTask(task.id)}
           onClose={close}
         />
@@ -203,11 +204,14 @@ export function App() {
           members={project.members}
           task={editing}
           defaultDueIso={dialog.dueIso}
-          onClose={() => (editing ? openTask(editing.id) : close())}
+          onClose={() =>
+            editing && dialog.fromDetail ? openTask(editing.id) : close()
+          }
           onSubmit={(input) => {
             if (editing) {
               store.editTask(editing.id, input);
-              openTask(editing.id);
+              if (dialog.fromDetail) openTask(editing.id);
+              else close();
               showToast(`${editing.code} saved`);
             } else {
               const created = store.createTask(input);
@@ -223,12 +227,15 @@ export function App() {
           key={editingMember?.id ?? 'new'}
           member={editingMember}
           onClose={() =>
-            editingMember ? openMember(editingMember.id) : close()
+            editingMember && dialog.fromDetail
+              ? openMember(editingMember.id)
+              : close()
           }
           onSubmit={(input) => {
             if (editingMember) {
               store.editMember(editingMember.id, input);
-              openMember(editingMember.id);
+              if (dialog.fromDetail) openMember(editingMember.id);
+              else close();
             } else {
               store.createMember(input);
               close();
