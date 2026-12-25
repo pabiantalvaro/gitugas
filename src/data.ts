@@ -1,12 +1,18 @@
-export type TaskStage = 'TODO' | 'IN_PROGRESS' | 'REVIEW' | 'DONE';
-export type Priority = 'TINGGI' | 'SEDANG' | 'RENDAH';
+export type TaskStage = 'TODO' | 'IN_PROGRESS' | 'DONE';
+export type Division = 'code' | 'ui/ux' | 'qa & docs' | 'strategy';
+export type Priority = 'HIGH' | 'MEDIUM' | 'LOW';
 
 export interface Member {
   id: string;
   name: string;
-  role: string;
-  initials: string;
+  division: Division;
+  roleLabel: string;
   capacityHours: number;
+  shirtColor: string;
+  hairColor: string;
+  skinColor: string;
+  bgTint: string;
+  hasGlasses?: boolean;
 }
 
 export interface TaskComment {
@@ -22,196 +28,411 @@ export interface Task {
   title: string;
   description: string;
   assigneeId: string;
+  division: Division;
   stage: TaskStage;
   priority: Priority;
   hours: number;
-  dueDate: string;
+  dueDateIso: string; // e.g. '2026-12-25'
+  suggestedFinishIso: string; // e.g. '2026-12-23'
   isBlocker: boolean;
-  tags: string[];
+  noteColor: string;
+  pinColor: string;
+  tilt: number; // degrees
   comments: TaskComment[];
 }
 
-export interface ActivityLog {
+export interface TeamProject {
   id: string;
-  ts: string;
-  actor: string;
-  action: string;
-  target: string;
+  name: string;
+  subtitle: string;
+  members: Member[];
+  tasks: Task[];
 }
 
-export const STAGES: Array<{ id: TaskStage; label: string }> = [
-  { id: 'TODO', label: 'To Do' },
-  { id: 'IN_PROGRESS', label: 'In Progress' },
-  { id: 'REVIEW', label: 'Review' },
-  { id: 'DONE', label: 'Done' },
-];
+export const STAGE_META: Record<
+  TaskStage,
+  { label: string; bg: string; fg: string }
+> = {
+  TODO: { label: 'To Do', bg: '#E2E8F0', fg: '#1E293B' },
+  IN_PROGRESS: { label: 'Doing', bg: '#FEF3C7', fg: '#92400E' },
+  DONE: { label: 'Done', bg: '#DCFCE7', fg: '#166534' },
+};
 
-export const SEED_MEMBERS: Member[] = [
-  {
-    id: 'm1',
-    name: 'Nadia Kusuma',
-    role: 'Frontend Lead',
-    initials: 'NK',
-    capacityHours: 16,
-  },
-  {
-    id: 'm2',
-    name: 'Raka Pratama',
-    role: 'UI/UX Designer',
-    initials: 'RP',
-    capacityHours: 16,
-  },
-  {
-    id: 'm3',
-    name: 'Dimas Mahendra',
-    role: 'System Analyst',
-    initials: 'DM',
-    capacityHours: 14,
-  },
-  {
-    id: 'm4',
-    name: 'Salsa Nabila',
-    role: 'QA & Docs',
-    initials: 'SN',
-    capacityHours: 14,
-  },
-];
+export const DIVISIONS: Division[] = ['code', 'ui/ux', 'qa & docs', 'strategy'];
 
-export const SEED_TASKS: Task[] = [
+export const SEED_PROJECTS: TeamProject[] = [
   {
-    id: 't1',
-    code: 'BGK-101',
-    title: 'Rancang sistem navigasi & layout responsif mobile',
-    description:
-      'Pastikan seluruh halaman nyaman dipakai di layar 375px tanpa scroll horizontal dan fokus keyboard terlihat jelas.',
-    assigneeId: 'm1',
-    stage: 'IN_PROGRESS',
-    priority: 'TINGGI',
-    hours: 8,
-    dueDate: '25 Des',
-    isBlocker: false,
-    tags: ['UI/UX', 'Mobile'],
-    comments: [
+    id: 'axis-2026',
+    name: 'AXIS 2026 Squad',
+    subtitle: 'Final sprint · giTugas playful studio',
+    members: [
       {
-        id: 'c1',
-        author: 'Raka Pratama',
-        text: 'Spacing topbar mobile sudah diuji di Safari iOS, tinggal perbesar tombol filter.',
-        ts: '24 Des, 11:20',
+        id: 'm-aldebaran',
+        name: 'aldebaran',
+        division: 'code',
+        roleLabel: 'Core Engineer',
+        capacityHours: 14,
+        shirtColor: '#0058AB',
+        hairColor: '#1E293B',
+        skinColor: '#F3C69F',
+        bgTint: '#E0F2FE',
+        hasGlasses: true,
+      },
+      {
+        id: 'm-bian',
+        name: 'bian',
+        division: 'ui/ux',
+        roleLabel: 'UI/UX Designer',
+        capacityHours: 16,
+        shirtColor: '#F59E0B',
+        hairColor: '#3B2314',
+        skinColor: '#EBB990',
+        bgTint: '#FEF9C3',
+      },
+      {
+        id: 'm-garuda',
+        name: 'garuda',
+        division: 'code',
+        roleLabel: 'Frontend Dev',
+        capacityHours: 16,
+        shirtColor: '#16A34A',
+        hairColor: '#0F172A',
+        skinColor: '#E5AE84',
+        bgTint: '#DCFCE7',
+      },
+      {
+        id: 'm-salsa',
+        name: 'salsa',
+        division: 'qa & docs',
+        roleLabel: 'QA & PDF Lead',
+        capacityHours: 14,
+        shirtColor: '#DC2626',
+        hairColor: '#2B1B12',
+        skinColor: '#F5CFA8',
+        bgTint: '#FEE2E2',
+        hasGlasses: true,
+      },
+      {
+        id: 'm-dimas',
+        name: 'dimas',
+        division: 'strategy',
+        roleLabel: 'Pitch & Demo',
+        capacityHours: 12,
+        shirtColor: '#0058AB',
+        hairColor: '#1C1917',
+        skinColor: '#E9B58C',
+        bgTint: '#E0E7FF',
+      },
+    ],
+    tasks: [
+      {
+        id: 't1',
+        code: 'GT-101',
+        title: 'Build persistent topbar & floating lightning bar',
+        description:
+          'Keep giTugas wordmark, pill nav tabs, project dropdown, and floating bottom progress bar pinned across all 4 pages.',
+        assigneeId: 'm-aldebaran',
+        division: 'code',
+        stage: 'DONE',
+        priority: 'HIGH',
+        hours: 4,
+        dueDateIso: '2026-12-18',
+        suggestedFinishIso: '2026-12-16',
+        isBlocker: false,
+        noteColor: '#FFFDF2',
+        pinColor: '#DC2626',
+        tilt: -1.8,
+        comments: [
+          {
+            id: 'c1',
+            author: 'bian',
+            text: 'Love the lightning bolt right at the progress tip!',
+            ts: '18 Des, 14:20',
+          },
+        ],
+      },
+      {
+        id: 't2',
+        code: 'GT-102',
+        title: 'Design handmade member portrait cards',
+        description:
+          'Create bold percentage headers, illustrated character portraits peeking from cards, red/green overload dots, and comment counters.',
+        assigneeId: 'm-bian',
+        division: 'ui/ux',
+        stage: 'IN_PROGRESS',
+        priority: 'HIGH',
+        hours: 6,
+        dueDateIso: '2026-12-23',
+        suggestedFinishIso: '2026-12-21',
+        isBlocker: false,
+        noteColor: '#DBEAFE',
+        pinColor: '#0058AB',
+        tilt: 1.6,
+        comments: [
+          {
+            id: 'c2',
+            author: 'aldebaran',
+            text: 'Make sure the % number stays legible on mobile!',
+            ts: '20 Des, 10:15',
+          },
+          {
+            id: 'c3',
+            author: 'bian',
+            text: 'Got it, using Space Grotesk ExtraBold + tabular nums.',
+            ts: '20 Des, 10:42',
+          },
+          {
+            id: 'c4',
+            author: 'garuda',
+            text: 'Tested at 375px, super crisp!',
+            ts: '21 Des, 09:05',
+          },
+        ],
+      },
+      {
+        id: 't3',
+        code: 'GT-103',
+        title: 'Wire interactive sticky-note task pinboard',
+        description:
+          'Tilted sticky notes with pushpins, quick stage cycle button, click-to-edit modal, and starburst + New Task sticker.',
+        assigneeId: 'm-garuda',
+        division: 'code',
+        stage: 'DONE',
+        priority: 'HIGH',
+        hours: 5,
+        dueDateIso: '2026-12-21',
+        suggestedFinishIso: '2026-12-19',
+        isBlocker: false,
+        noteColor: '#DCFCE7',
+        pinColor: '#DC2626',
+        tilt: -1.1,
+        comments: [],
+      },
+      {
+        id: 't4',
+        code: 'GT-104',
+        title: 'Optimize mobile calendar hatched deadline cells',
+        description:
+          'Render hard deadline vs. suggested finish date markers clearly across the December 2026 grid.',
+        assigneeId: 'm-aldebaran',
+        division: 'code',
+        stage: 'TODO',
+        priority: 'HIGH',
+        hours: 7,
+        dueDateIso: '2026-12-25',
+        suggestedFinishIso: '2026-12-22',
+        isBlocker: true,
+        noteColor: '#FEE2E2',
+        pinColor: '#0058AB',
+        tilt: 2.0,
+        comments: [
+          {
+            id: 'c5',
+            author: 'salsa',
+            text: 'Deadline is Dec 25! Let us finish by Dec 22.',
+            ts: '21 Des, 15:00',
+          },
+        ],
+      },
+      {
+        id: 't5',
+        code: 'GT-105',
+        title: 'Build toggleable Sheets View (Person / Tasks / Division)',
+        description:
+          'Clean spreadsheet-style table with instant 3-way view toggle and inline status dropdown.',
+        assigneeId: 'm-garuda',
+        division: 'code',
+        stage: 'IN_PROGRESS',
+        priority: 'MEDIUM',
+        hours: 6,
+        dueDateIso: '2026-12-24',
+        suggestedFinishIso: '2026-12-22',
+        isBlocker: false,
+        noteColor: '#FFFDF2',
+        pinColor: '#F59E0B',
+        tilt: -2.1,
+        comments: [],
+      },
+      {
+        id: 't6',
+        code: 'GT-106',
+        title: 'Draft 3–5 page Summary PDF with screenshots',
+        description:
+          'Include problem, target users, user/state flow diagram, desktop + mobile screenshots, and live links.',
+        assigneeId: 'm-salsa',
+        division: 'qa & docs',
+        stage: 'DONE',
+        priority: 'MEDIUM',
+        hours: 4,
+        dueDateIso: '2026-12-24',
+        suggestedFinishIso: '2026-12-23',
+        isBlocker: false,
+        noteColor: '#DBEAFE',
+        pinColor: '#DC2626',
+        tilt: 1.2,
+        comments: [
+          {
+            id: 'c6',
+            author: 'dimas',
+            text: 'Ready for final proofread tonight!',
+            ts: '22 Des, 18:10',
+          },
+        ],
+      },
+      {
+        id: 't7',
+        code: 'GT-107',
+        title: 'Record 3-minute live demo video (no slides)',
+        description:
+          'Show switching teams, member cards, sticky board, calendar deadlines, and sheets view in one smooth take.',
+        assigneeId: 'm-dimas',
+        division: 'strategy',
+        stage: 'TODO',
+        priority: 'HIGH',
+        hours: 5,
+        dueDateIso: '2026-12-25',
+        suggestedFinishIso: '2026-12-24',
+        isBlocker: false,
+        noteColor: '#FEF9C3',
+        pinColor: '#0058AB',
+        tilt: 1.8,
+        comments: [],
+      },
+      {
+        id: 't8',
+        code: 'GT-108',
+        title: 'Final Incognito QA across live Vercel URL',
+        description:
+          'Check keyboard navigation, focus rings, localStorage reset, and 0 console errors.',
+        assigneeId: 'm-salsa',
+        division: 'qa & docs',
+        stage: 'IN_PROGRESS',
+        priority: 'HIGH',
+        hours: 3,
+        dueDateIso: '2026-12-25',
+        suggestedFinishIso: '2026-12-24',
+        isBlocker: false,
+        noteColor: '#DCFCE7',
+        pinColor: '#0058AB',
+        tilt: -1.4,
+        comments: [],
+      },
+      {
+        id: 't9',
+        code: 'GT-109',
+        title: 'Polish IKEA yellow/blue contrast & hover states',
+        description:
+          'Verify WCAG AA readability on every card, button, and floating progress pill.',
+        assigneeId: 'm-bian',
+        division: 'ui/ux',
+        stage: 'DONE',
+        priority: 'LOW',
+        hours: 3,
+        dueDateIso: '2026-12-19',
+        suggestedFinishIso: '2026-12-17',
+        isBlocker: false,
+        noteColor: '#FFFDF2',
+        pinColor: '#16A34A',
+        tilt: -0.8,
+        comments: [],
       },
     ],
   },
   {
-    id: 't2',
-    code: 'BGK-102',
-    title: 'Integrasi detektor beban kerja & tombol seimbangkan otomatis',
-    description:
-      'Hitung total jam aktif per anggota tim (kecuali Done), tandai anggota >100% kapasitas, dan sediakan aksi pindah tugas 1-klik.',
-    assigneeId: 'm1',
-    stage: 'TODO',
-    priority: 'TINGGI',
-    hours: 7,
-    dueDate: '25 Des',
-    isBlocker: true,
-    tags: ['Core', 'Logic'],
-    comments: [],
-  },
-  {
-    id: 't3',
-    code: 'BGK-103',
-    title: 'Perbaiki validasi form tambah tugas & batas estimasi jam',
-    description:
-      'Pastikan judul wajib diisi dan jam estimasi minimal 1 jam sebelum tugas masuk ke papan Kanban.',
-    assigneeId: 'm1',
-    stage: 'TODO',
-    priority: 'SEDANG',
-    hours: 5,
-    dueDate: '25 Des',
-    isBlocker: false,
-    tags: ['Validasi'],
-    comments: [],
-  },
-  {
-    id: 't4',
-    code: 'BGK-104',
-    title: 'Audit kontras warna Dark Mode & Light Mode (WCAG AA)',
-    description:
-      'Cek kontras semua badge prioritas, teks sekunder, dan tombol aksi utama pada tema terang maupun gelap.',
-    assigneeId: 'm2',
-    stage: 'REVIEW',
-    priority: 'SEDANG',
-    hours: 6,
-    dueDate: '25 Des',
-    isBlocker: false,
-    tags: ['Design', 'A11y'],
-    comments: [],
-  },
-  {
-    id: 't5',
-    code: 'BGK-105',
-    title: 'Susun diagram alur pengguna & state untuk PDF Ringkasan',
-    description:
-      'Lengkapi 3–5 halaman dokumen ringkasan PDF sesuai Lampiran A panduan kompetisi.',
-    assigneeId: 'm3',
-    stage: 'IN_PROGRESS',
-    priority: 'TINGGI',
-    hours: 6,
-    dueDate: '25 Des',
-    isBlocker: false,
-    tags: ['Dokumentasi'],
-    comments: [],
-  },
-  {
-    id: 't6',
-    code: 'BGK-106',
-    title: 'Rekam video demo 3 menit & cek seluruh tautan di Incognito',
-    description:
-      'Demonstrasikan alur pindah status Kanban, detektor overload, auto-rebalance, dan ringkasan aktivitas.',
-    assigneeId: 'm4',
-    stage: 'TODO',
-    priority: 'TINGGI',
-    hours: 4,
-    dueDate: '25 Des',
-    isBlocker: false,
-    tags: ['Demo', 'QA'],
-    comments: [],
-  },
-  {
-    id: 't7',
-    code: 'BGK-100',
-    title: 'Inisialisasi repo publik & deploy awal ke edge hosting',
-    description:
-      'Setup Vite + React + Tailwind v4 serta verifikasi build produksi tanpa error.',
-    assigneeId: 'm3',
-    stage: 'DONE',
-    priority: 'RENDAH',
-    hours: 4,
-    dueDate: '23 Des',
-    isBlocker: false,
-    tags: ['Deploy'],
-    comments: [],
-  },
-];
-
-export const SEED_ACTIVITIES: ActivityLog[] = [
-  {
-    id: 'act-1',
-    ts: '24 Des, 14:10',
-    actor: 'Raka Pratama',
-    action: 'memindahkan ke Review',
-    target: 'BGK-104 · Audit kontras warna Dark Mode & Light Mode',
-  },
-  {
-    id: 'act-2',
-    ts: '24 Des, 13:05',
-    actor: 'Nadia Kusuma',
-    action: 'menandai Blocker pada',
-    target: 'BGK-102 · Integrasi detektor beban kerja',
-  },
-  {
-    id: 'act-3',
-    ts: '24 Des, 10:30',
-    actor: 'Dimas Mahendra',
-    action: 'menyelesaikan',
-    target: 'BGK-100 · Inisialisasi repo publik & deploy awal',
+    id: 'campus-crew',
+    name: 'Campus Event Crew',
+    subtitle: 'Workshop UI/UX & Design Day',
+    members: [
+      {
+        id: 'c-nadia',
+        name: 'nadia',
+        division: 'strategy',
+        roleLabel: 'Project Lead',
+        capacityHours: 12,
+        shirtColor: '#0058AB',
+        hairColor: '#1C1917',
+        skinColor: '#F3C69F',
+        bgTint: '#DBEAFE',
+      },
+      {
+        id: 'c-raka',
+        name: 'raka',
+        division: 'ui/ux',
+        roleLabel: 'Poster & Deck',
+        capacityHours: 10,
+        shirtColor: '#DC2626',
+        hairColor: '#0F172A',
+        skinColor: '#E5AE84',
+        bgTint: '#FEE2E2',
+        hasGlasses: true,
+      },
+      {
+        id: 'c-putri',
+        name: 'putri',
+        division: 'qa & docs',
+        roleLabel: 'Logistics',
+        capacityHours: 12,
+        shirtColor: '#16A34A',
+        hairColor: '#3B2314',
+        skinColor: '#F5CFA8',
+        bgTint: '#DCFCE7',
+      },
+    ],
+    tasks: [
+      {
+        id: 'ct1',
+        code: 'EV-201',
+        title: 'Confirm auditorium booking & sound system',
+        description: 'Lock Room A201 for 80 participants.',
+        assigneeId: 'c-putri',
+        division: 'qa & docs',
+        stage: 'DONE',
+        priority: 'HIGH',
+        hours: 3,
+        dueDateIso: '2026-12-16',
+        suggestedFinishIso: '2026-12-14',
+        isBlocker: false,
+        noteColor: '#DCFCE7',
+        pinColor: '#16A34A',
+        tilt: -1.5,
+        comments: [],
+      },
+      {
+        id: 'ct2',
+        code: 'EV-202',
+        title: 'Publish playful event poster & IG carousel',
+        description: 'Yellow + blue bold theme matching the workshop kits.',
+        assigneeId: 'c-raka',
+        division: 'ui/ux',
+        stage: 'IN_PROGRESS',
+        priority: 'MEDIUM',
+        hours: 4,
+        dueDateIso: '2026-12-23',
+        suggestedFinishIso: '2026-12-21',
+        isBlocker: false,
+        noteColor: '#DBEAFE',
+        pinColor: '#0058AB',
+        tilt: 1.4,
+        comments: [],
+      },
+      {
+        id: 'ct3',
+        code: 'EV-203',
+        title: 'Finalize speaker cue card & rundown',
+        description: 'Send final rundown PDF to both guest speakers.',
+        assigneeId: 'c-nadia',
+        division: 'strategy',
+        stage: 'TODO',
+        priority: 'HIGH',
+        hours: 3,
+        dueDateIso: '2026-12-26',
+        suggestedFinishIso: '2026-12-24',
+        isBlocker: true,
+        noteColor: '#FEE2E2',
+        pinColor: '#DC2626',
+        tilt: -1.1,
+        comments: [],
+      },
+    ],
   },
 ];

@@ -1,1066 +1,462 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { MessageSquare, Send, X } from 'lucide-react';
+import { AppShell, type PageRoute } from './components/AppShell';
 import {
-  Activity,
-  AlertOctagon,
-  ArrowLeft,
-  ArrowRight,
-  CheckCircle2,
-  Columns3,
-  LayoutList,
-  MessageSquare,
-  Moon,
-  Plus,
-  RotateCcw,
-  Scale,
-  Search,
-  Send,
-  Sun,
-  Users,
-  X,
-} from 'lucide-react';
-import {
-  SEED_ACTIVITIES,
-  SEED_MEMBERS,
-  SEED_TASKS,
-  STAGES,
-  type ActivityLog,
+  SEED_PROJECTS,
+  STAGE_META,
+  type Division,
+  type Member,
   type Priority,
   type Task,
   type TaskStage,
+  type TeamProject,
 } from './data';
+import { CalendarPage } from './pages/CalendarPage';
+import { MembersPage } from './pages/MembersPage';
+import { SheetsPage } from './pages/SheetsPage';
+import { TaskBoardPage } from './pages/TaskBoardPage';
 
-type NavTab = 'board' | 'workload' | 'activity';
+const STORAGE_KEY = 'gitugas_ikea_v2';
 
-const STORAGE_KEY = 'bagikerja_v1';
+const NOTE_COLORS = ['#FFFDF2', '#DBEAFE', '#DCFCE7', '#FEF9C3', '#FEE2E2'];
+const PIN_COLORS = ['#DC2626', '#0058AB', '#16A34A', '#F59E0B'];
+const TILTS = [-2.0, 1.5, -1.2, 2.0, -1.6, 1.2];
 
-interface WorkspaceState {
-  tasks: Task[];
-  activities: ActivityLog[];
-}
-
-function loadState(): WorkspaceState {
+function loadProjects(): TeamProject[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as WorkspaceState;
-      if (Array.isArray(parsed.tasks) && Array.isArray(parsed.activities)) {
-        return parsed;
-      }
+      const parsed = JSON.parse(raw) as TeamProject[];
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
     }
   } catch {
     // fallback
   }
-  return { tasks: SEED_TASKS, activities: SEED_ACTIVITIES };
-}
-
-function nowStamp(): string {
-  const d = new Date();
-  return `24 Des, ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return SEED_PROJECTS;
 }
 
 export function App() {
-  const [state, setState] = useState<WorkspaceState>(() => loadState());
-  const [tab, setTab] = useState<NavTab>('board');
-  const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
-  const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [projects, setProjects] = useState<TeamProject[]>(() => loadProjects());
+  const [activeProjectId, setActiveProjectId] = useState<string>(
+    () => loadProjects()[0]!.id,
+  );
+  const [page, setPage] = useState<PageRoute>('members');
   const [toast, setToast] = useState<string | null>(null);
 
-  // Filters
-  const [search, setSearch] = useState('');
-  const [memberFilter, setMemberFilter] = useState<string>('ALL');
-  const [blockerOnly, setBlockerOnly] = useState(false);
-
-  // Dialogs
+  // Selected Member / Task modals
+  const [selectedMemberId, setSelectedMemberId] = useState<string | null>(null);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [commentText, setCommentText] = useState('');
-  const detailDialogRef = useRef<HTMLDialogElement>(null);
+
+  const memberDialogRef = useRef<HTMLDialogElement>(null);
+  const taskDialogRef = useRef<HTMLDialogElement>(null);
   const addDialogRef = useRef<HTMLDialogElement>(null);
+
+  const activeProject = useMemo(
+    () => projects.find((p) => p.id === activeProjectId) ?? projects[0]!,
+    [projects, activeProjectId],
+  );
 
   const [newTask, setNewTask] = useState({
     title: '',
     description: '',
-    assigneeId: SEED_MEMBERS[0]!.id,
-    priority: 'SEDANG' as Priority,
+    assigneeId: activeProject.members[0]?.id ?? '',
+    priority: 'MEDIUM' as Priority,
     hours: 4,
-    dueDate: '25 Des',
+    dueDateIso: '2026-12-25',
+    suggestedFinishIso: '2026-12-23',
     isBlocker: false,
   });
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
-
-  useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projects));
     } catch {
       // ignore
     }
-  }, [state]);
+  }, [projects]);
 
   useEffect(() => {
-    const dialog = detailDialogRef.current;
-    if (!dialog) return;
-    if (selectedTaskId && !dialog.open) dialog.showModal();
-    if (!selectedTaskId && dialog.open) dialog.close();
+    const d = memberDialogRef.current;
+    if (!d) return;
+    if (selectedMemberId && !d.open) d.showModal();
+    if (!selectedMemberId && d.open) d.close();
+  }, [selectedMemberId]);
+
+  useEffect(() => {
+    const d = taskDialogRef.current;
+    if (!d) return;
+    if (selectedTaskId && !d.open) d.showModal();
+    if (!selectedTaskId && d.open) d.close();
   }, [selectedTaskId]);
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 3200);
+    window.setTimeout(() => setToast(null), 2800);
   };
 
-  const memberMap = useMemo(() => {
-    const map = new Map(SEED_MEMBERS.map((m) => [m.id, m]));
-    return map;
-  }, []);
-
-  // Workload computation (active tasks != DONE)
-  const memberWorkloads = useMemo(() => {
-    return SEED_MEMBERS.map((m) => {
-      const activeTasks = state.tasks.filter(
-        (t) => t.assigneeId === m.id && t.stage !== 'DONE',
-      );
-      const allocatedHours = activeTasks.reduce((s, t) => s + t.hours, 0);
-      const utilizationPct = Math.round(
-        (allocatedHours / m.capacityHours) * 100,
-      );
-      const status: 'OVERLOAD' | 'OPTIMAL' | 'TERSEDIA' =
-        utilizationPct > 100
-          ? 'OVERLOAD'
-          : utilizationPct >= 70
-            ? 'OPTIMAL'
-            : 'TERSEDIA';
-      return {
-        member: m,
-        activeTasks,
-        allocatedHours,
-        utilizationPct,
-        status,
-      };
-    });
-  }, [state.tasks]);
-
-  const overloadedMembers = useMemo(
-    () => memberWorkloads.filter((w) => w.status === 'OVERLOAD'),
-    [memberWorkloads],
+  const selectedMember: Member | null = useMemo(
+    () =>
+      activeProject.members.find((m) => m.id === selectedMemberId) ?? null,
+    [activeProject, selectedMemberId],
   );
 
-  const sprintMetrics = useMemo(() => {
-    const total = state.tasks.length;
-    const done = state.tasks.filter((t) => t.stage === 'DONE').length;
-    const blockers = state.tasks.filter(
-      (t) => t.isBlocker && t.stage !== 'DONE',
-    ).length;
-    const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-    return { total, done, blockers, pct };
-  }, [state.tasks]);
-
-  const filteredTasks = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return state.tasks.filter((t) => {
-      if (memberFilter !== 'ALL' && t.assigneeId !== memberFilter) return false;
-      if (blockerOnly && !t.isBlocker) return false;
-      if (!q) return true;
-      return (
-        t.title.toLowerCase().includes(q) ||
-        t.code.toLowerCase().includes(q) ||
-        t.tags.some((tag) => tag.toLowerCase().includes(q))
-      );
-    });
-  }, [state.tasks, search, memberFilter, blockerOnly]);
-
-  const selectedTask = useMemo(
-    () => state.tasks.find((t) => t.id === selectedTaskId) ?? null,
-    [state.tasks, selectedTaskId],
+  const selectedTask: Task | null = useMemo(
+    () => activeProject.tasks.find((t) => t.id === selectedTaskId) ?? null,
+    [activeProject, selectedTaskId],
   );
 
-  const logActivity = (actor: string, action: string, target: string): ActivityLog => ({
-    id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-    ts: nowStamp(),
-    actor,
-    action,
-    target,
-  });
+  const doneCount = useMemo(
+    () => activeProject.tasks.filter((t) => t.stage === 'DONE').length,
+    [activeProject],
+  );
 
-  const moveTaskStage = (taskId: string, nextStage: TaskStage) => {
-    const target = state.tasks.find((t) => t.id === taskId);
-    if (!target || target.stage === nextStage) return;
-    const stageLabel = STAGES.find((s) => s.id === nextStage)?.label ?? nextStage;
-    const assignee = memberMap.get(target.assigneeId)?.name ?? 'Tim';
-
-    setState((prev) => ({
-      tasks: prev.tasks.map((t) =>
-        t.id === taskId ? { ...t, stage: nextStage } : t,
+  const updateActiveTasks = (updater: (tasks: Task[]) => Task[]) => {
+    setProjects((prev) =>
+      prev.map((proj) =>
+        proj.id === activeProject.id
+          ? { ...proj, tasks: updater(proj.tasks) }
+          : proj,
       ),
-      activities: [
-        logActivity(
-          assignee,
-          `memindahkan ke ${stageLabel}`,
-          `${target.code} · ${target.title}`,
-        ),
-        ...prev.activities,
-      ],
-    }));
-    showToast(`${target.code} dipindahkan ke ${stageLabel}`);
+    );
   };
 
-  const reassignTask = (taskId: string, newMemberId: string) => {
-    const target = state.tasks.find((t) => t.id === taskId);
-    const nextMember = memberMap.get(newMemberId);
-    if (!target || !nextMember || target.assigneeId === newMemberId) return;
-
-    setState((prev) => ({
-      tasks: prev.tasks.map((t) =>
-        t.id === taskId ? { ...t, assigneeId: newMemberId } : t,
-      ),
-      activities: [
-        logActivity(
-          'Koordinator Tim',
-          `mengalihkan ke ${nextMember.name}`,
-          `${target.code} · ${target.title}`,
-        ),
-        ...prev.activities,
-      ],
-    }));
-    showToast(`${target.code} dialihkan ke ${nextMember.name}`);
+  const handleChangeStage = (taskId: string, nextStage: TaskStage) => {
+    updateActiveTasks((tasks) =>
+      tasks.map((t) => (t.id === taskId ? { ...t, stage: nextStage } : t)),
+    );
+    showToast(`Moved to ${STAGE_META[nextStage].label}`);
   };
 
-  const toggleBlocker = (taskId: string) => {
-    const target = state.tasks.find((t) => t.id === taskId);
-    if (!target) return;
-    const nextVal = !target.isBlocker;
-    setState((prev) => ({
-      tasks: prev.tasks.map((t) =>
-        t.id === taskId ? { ...t, isBlocker: nextVal } : t,
+  const handleReassign = (taskId: string, assigneeId: string) => {
+    const member = activeProject.members.find((m) => m.id === assigneeId);
+    updateActiveTasks((tasks) =>
+      tasks.map((t) =>
+        t.id === taskId
+          ? { ...t, assigneeId, division: member?.division ?? t.division }
+          : t,
       ),
-      activities: [
-        logActivity(
-          memberMap.get(target.assigneeId)?.name ?? 'Tim',
-          nextVal ? 'menandai Blocker pada' : 'menyelesaikan Blocker pada',
-          `${target.code} · ${target.title}`,
-        ),
-        ...prev.activities,
-      ],
-    }));
+    );
   };
 
-  const handleAutoRebalance = () => {
-    const mostOverloaded = [...memberWorkloads]
-      .filter((w) => w.status === 'OVERLOAD')
-      .sort((a, b) => b.utilizationPct - a.utilizationPct)[0];
-
-    const mostAvailable = [...memberWorkloads].sort(
-      (a, b) => a.utilizationPct - b.utilizationPct,
-    )[0];
-
-    if (!mostOverloaded || !mostAvailable || mostOverloaded.member.id === mostAvailable.member.id) {
-      showToast('Beban kerja tim sudah seimbang.');
-      return;
-    }
-
-    const movableTask =
-      mostOverloaded.activeTasks.find((t) => t.stage === 'TODO') ??
-      mostOverloaded.activeTasks[0];
-
-    if (!movableTask) return;
-    reassignTask(movableTask.id, mostAvailable.member.id);
+  const handleToggleBlocker = (taskId: string) => {
+    updateActiveTasks((tasks) =>
+      tasks.map((t) =>
+        t.id === taskId ? { ...t, isBlocker: !t.isBlocker } : t,
+      ),
+    );
   };
 
   const handleAddComment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedTask || !commentText.trim()) return;
+    const author =
+      activeProject.members.find((m) => m.id === selectedTask.assigneeId)
+        ?.name ?? 'team';
     const text = commentText.trim();
-    const author = memberMap.get(selectedTask.assigneeId)?.name ?? 'Anggota Tim';
-    setState((prev) => ({
-      tasks: prev.tasks.map((t) =>
+    updateActiveTasks((tasks) =>
+      tasks.map((t) =>
         t.id === selectedTask.id
           ? {
               ...t,
               comments: [
                 ...t.comments,
-                { id: `c-${Date.now()}`, author, text, ts: nowStamp() },
+                { id: `c-${Date.now()}`, author, text, ts: 'Just now' },
               ],
             }
           : t,
       ),
-      activities: [
-        logActivity(
-          author,
-          'berkomentar pada',
-          `${selectedTask.code} · "${text.slice(0, 48)}"`,
-        ),
-        ...prev.activities,
-      ],
-    }));
+    );
     setCommentText('');
+  };
+
+  const openNewTaskModal = () => {
+    setNewTask({
+      title: '',
+      description: '',
+      assigneeId: activeProject.members[0]?.id ?? '',
+      priority: 'MEDIUM',
+      hours: 4,
+      dueDateIso: '2026-12-25',
+      suggestedFinishIso: '2026-12-23',
+      isBlocker: false,
+    });
+    addDialogRef.current?.showModal();
   };
 
   const handleCreateTask = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTask.title.trim()) return;
-    const code = `BGK-${101 + state.tasks.length}`;
+    const assignee = activeProject.members.find(
+      (m) => m.id === newTask.assigneeId,
+    );
+    const idx = activeProject.tasks.length;
     const created: Task = {
       id: `t-${Date.now()}`,
-      code,
+      code: `GT-${101 + idx}`,
       title: newTask.title.trim(),
-      description: newTask.description.trim() || 'Tugas baru sprint aktif.',
+      description: newTask.description.trim() || 'New task added to the board.',
       assigneeId: newTask.assigneeId,
+      division: (assignee?.division ?? 'code') as Division,
       stage: 'TODO',
       priority: newTask.priority,
       hours: Math.max(1, Number(newTask.hours) || 2),
-      dueDate: newTask.dueDate.trim() || '25 Des',
+      dueDateIso: newTask.dueDateIso || '2026-12-25',
+      suggestedFinishIso: newTask.suggestedFinishIso || '2026-12-23',
       isBlocker: newTask.isBlocker,
-      tags: [newTask.priority === 'TINGGI' ? 'Prioritas' : 'Sprint'],
+      noteColor: NOTE_COLORS[idx % NOTE_COLORS.length]!,
+      pinColor: PIN_COLORS[idx % PIN_COLORS.length]!,
+      tilt: TILTS[idx % TILTS.length]!,
       comments: [],
     };
-    setState((prev) => ({
-      tasks: [created, ...prev.tasks],
-      activities: [
-        logActivity(
-          memberMap.get(created.assigneeId)?.name ?? 'Tim',
-          'membuat tugas baru',
-          `${created.code} · ${created.title}`,
-        ),
-        ...prev.activities,
-      ],
-    }));
+    updateActiveTasks((tasks) => [...tasks, created]);
     addDialogRef.current?.close();
-    setNewTask({
-      title: '',
-      description: '',
-      assigneeId: SEED_MEMBERS[0]!.id,
-      priority: 'SEDANG',
-      hours: 4,
-      dueDate: '25 Des',
-      isBlocker: false,
-    });
-    showToast(`${created.code} ditambahkan ke papan tugas.`);
+    showToast(`${created.code} pinned to board!`);
   };
 
-  const handleReset = () => {
-    setState({ tasks: SEED_TASKS, activities: SEED_ACTIVITIES });
+  const handleResetDemo = () => {
+    setProjects(SEED_PROJECTS);
+    setActiveProjectId(SEED_PROJECTS[0]!.id);
+    setSelectedMemberId(null);
     setSelectedTaskId(null);
-    showToast('Data demo gitugas dikembalikan ke awal.');
-  };
-
-  const priorityBadge = (p: Priority) => {
-    if (p === 'TINGGI')
-      return { bg: 'var(--rose-soft)', fg: 'var(--rose)', label: 'Tinggi' };
-    if (p === 'SEDANG')
-      return { bg: 'var(--amber-soft)', fg: 'var(--amber)', label: 'Sedang' };
-    return { bg: 'var(--bg-subtle)', fg: 'var(--ink-secondary)', label: 'Rendah' };
+    showToast('Demo data reset!');
   };
 
   return (
-    <div className="min-h-screen flex flex-col">
-      {/* Top Bar */}
-      <header className="sticky top-0 z-30 card-glass border-x-0 border-t-0">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-6 min-w-0">
-            <button
-              type="button"
-              onClick={() => setTab('board')}
-              className="text-lg font-extrabold tracking-tight whitespace-nowrap"
-            >
-              gitu<span className="text-(--accent)">gas</span>
-            </button>
+    <AppShell
+      currentPage={page}
+      projects={projects}
+      activeProjectId={activeProject.id}
+      doneCount={doneCount}
+      totalCount={activeProject.tasks.length}
+      onNavigate={setPage}
+      onSelectProject={(id) => {
+        setSelectedMemberId(null);
+        setSelectedTaskId(null);
+        setActiveProjectId(id);
+      }}
+      onOpenNewTask={openNewTaskModal}
+      onResetDemo={handleResetDemo}
+    >
+      {page === 'members' && (
+        <MembersPage
+          members={activeProject.members}
+          tasks={activeProject.tasks}
+          onSelectMember={(m) => setSelectedMemberId(m.id)}
+        />
+      )}
 
-            <nav className="hidden md:flex items-center gap-1">
-              {(
-                [
-                  ['board', 'Papan Tugas'],
-                  ['workload', 'Beban Tim'],
-                  ['activity', 'Aktivitas'],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setTab(id)}
-                  className={`inline-flex items-center gap-1.5 min-h-10 px-3.5 py-1.5 rounded-xl text-sm font-semibold transition-colors ${
-                    tab === id
-                      ? 'bg-(--accent-soft) text-(--accent)'
-                      : 'text-(--ink-secondary) hover:text-(--ink-primary) hover:bg-(--bg-subtle)'
-                  }`}
-                >
-                  <span>{label}</span>
-                  {id === 'workload' && overloadedMembers.length > 0 && (
-                    <span
-                      className="mono text-[10px] font-bold px-1.5 py-0.5 rounded-full"
-                      style={{
-                        backgroundColor: 'var(--rose-soft)',
-                        color: 'var(--rose)',
-                      }}
-                    >
-                      {overloadedMembers.length}
-                    </span>
-                  )}
-                </button>
-              ))}
-            </nav>
-          </div>
+      {page === 'tasks' && (
+        <TaskBoardPage
+          tasks={activeProject.tasks}
+          members={activeProject.members}
+          onSelectTask={(t) => setSelectedTaskId(t.id)}
+          onCycleStage={handleChangeStage}
+          onOpenNewTask={openNewTaskModal}
+        />
+      )}
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => addDialogRef.current?.showModal()}
-              className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl bg-(--accent) hover:bg-(--accent-hover) text-white text-xs font-bold transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Tugas Baru</span>
-            </button>
-            <button
-              type="button"
-              onClick={handleReset}
-              className="inline-flex items-center justify-center min-h-10 min-w-10 rounded-xl border border-(--border-subtle) bg-(--bg-surface) text-(--ink-secondary) hover:text-(--ink-primary)"
-              title="Reset data demo"
-              aria-label="Reset data demo"
-            >
-              <RotateCcw className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setTheme((t) => (t === 'light' ? 'dark' : 'light'))}
-              aria-label="Ganti tema"
-              className="inline-flex items-center justify-center min-h-10 min-w-10 rounded-xl border border-(--border-subtle) bg-(--bg-surface) text-(--ink-secondary) hover:text-(--ink-primary)"
-            >
-              {theme === 'light' ? (
-                <Moon className="h-4 w-4" />
-              ) : (
-                <Sun className="h-4 w-4" />
-              )}
-            </button>
-          </div>
-        </div>
+      {page === 'calendar' && (
+        <CalendarPage
+          tasks={activeProject.tasks}
+          members={activeProject.members}
+          onSelectTask={(t) => setSelectedTaskId(t.id)}
+        />
+      )}
 
-        {/* Mobile Nav */}
-        <div className="md:hidden border-t border-(--border-subtle) px-4 py-2 flex items-center gap-1.5">
-          {(
-            [
-              ['board', 'Papan'],
-              ['workload', 'Beban Tim'],
-              ['activity', 'Aktivitas'],
-            ] as const
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              onClick={() => setTab(id)}
-              className={`min-h-9 px-3 py-1 rounded-lg text-xs font-semibold ${
-                tab === id
-                  ? 'bg-(--accent) text-white'
-                  : 'bg-(--bg-subtle) text-(--ink-secondary)'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </header>
+      {page === 'sheets' && (
+        <SheetsPage
+          tasks={activeProject.tasks}
+          members={activeProject.members}
+          onSelectTask={(t) => setSelectedTaskId(t.id)}
+          onChangeStage={handleChangeStage}
+        />
+      )}
 
-      <main className="flex-1 mx-auto w-full max-w-7xl px-4 sm:px-6 py-6 space-y-6">
-        {/* Sprint Summary Strip */}
-        <section className="card-glass rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
-              <span className="px-2.5 py-0.5 rounded-full bg-(--accent-soft) text-(--accent) mono">
-                SPRINT #12 · RILIS AKHIR
-              </span>
-              {sprintMetrics.blockers > 0 && (
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold"
-                  style={{
-                    backgroundColor: 'var(--rose-soft)',
-                    color: 'var(--rose)',
-                  }}
-                >
-                  <AlertOctagon className="h-3.5 w-3.5" />
-                  {sprintMetrics.blockers} Blocker aktif
-                </span>
-              )}
-              {overloadedMembers.length > 0 && (
-                <span
-                  className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full font-bold"
-                  style={{
-                    backgroundColor: 'var(--amber-soft)',
-                    color: 'var(--amber)',
-                  }}
-                >
-                  <Users className="h-3.5 w-3.5" />
-                  {overloadedMembers.length} anggota overload
-                </span>
-              )}
-            </div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              Peluncuran Portal Kampus Digital 2026
-            </h1>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-4">
-            <div className="min-w-44">
-              <div className="flex justify-between text-xs font-semibold mb-1.5">
-                <span className="text-(--ink-secondary)">Progres Sprint</span>
-                <span className="mono font-bold">
-                  {sprintMetrics.done}/{sprintMetrics.total} ({sprintMetrics.pct}%)
-                </span>
-              </div>
-              <div className="h-2 w-full rounded-full bg-(--bg-subtle) overflow-hidden">
-                <div
-                  className="h-full rounded-full bg-(--accent) transition-all duration-300"
-                  style={{ width: `${sprintMetrics.pct}%` }}
-                />
-              </div>
-            </div>
-
-            {overloadedMembers.length > 0 && (
-              <button
-                type="button"
-                onClick={handleAutoRebalance}
-                className="inline-flex items-center gap-1.5 min-h-10 px-3.5 rounded-xl bg-(--accent) hover:bg-(--accent-hover) text-white text-xs font-bold transition-colors"
-              >
-                <Scale className="h-4 w-4" />
-                <span>Seimbangkan Beban</span>
-              </button>
-            )}
-          </div>
-        </section>
-
-        {/* TAB 1: PAPAN TUGAS */}
-        {tab === 'board' && (
-          <>
-            {/* Filter Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex flex-wrap items-center gap-2">
-                <div className="relative w-full sm:w-64">
-                  <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-(--ink-secondary)" />
-                  <input
-                    type="search"
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    placeholder="Cari tugas atau kode..."
-                    className="w-full min-h-10 pl-9 pr-3 rounded-xl border border-(--border-subtle) bg-(--bg-surface) text-sm"
-                  />
-                </div>
-
-                <select
-                  value={memberFilter}
-                  onChange={(e) => setMemberFilter(e.target.value)}
-                  className="min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-surface) text-xs font-semibold"
-                >
-                  <option value="ALL">Semua Anggota</option>
-                  {SEED_MEMBERS.map((m) => (
-                    <option key={m.id} value={m.id}>
-                      {m.name}
-                    </option>
-                  ))}
-                </select>
-
-                <button
-                  type="button"
-                  onClick={() => setBlockerOnly((b) => !b)}
-                  className={`min-h-10 px-3 rounded-xl border text-xs font-semibold transition-colors ${
-                    blockerOnly
-                      ? 'border-(--rose) bg-(--rose-soft) text-(--rose)'
-                      : 'border-(--border-subtle) bg-(--bg-surface) text-(--ink-secondary)'
-                  }`}
-                >
-                  Hanya Blocker
-                </button>
-              </div>
-
-              <div className="inline-flex p-1 rounded-xl bg-(--bg-subtle) border border-(--border-subtle)">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('kanban')}
-                  className={`inline-flex items-center gap-1.5 min-h-8 px-3 rounded-lg text-xs font-semibold ${
-                    viewMode === 'kanban'
-                      ? 'bg-(--bg-surface) text-(--ink-primary) shadow-xs'
-                      : 'text-(--ink-secondary)'
-                  }`}
-                >
-                  <Columns3 className="h-3.5 w-3.5" />
-                  <span>Kanban</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`inline-flex items-center gap-1.5 min-h-8 px-3 rounded-lg text-xs font-semibold ${
-                    viewMode === 'list'
-                      ? 'bg-(--bg-surface) text-(--ink-primary) shadow-xs'
-                      : 'text-(--ink-secondary)'
-                  }`}
-                >
-                  <LayoutList className="h-3.5 w-3.5" />
-                  <span>Daftar</span>
-                </button>
-              </div>
-            </div>
-
-            {viewMode === 'kanban' ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 items-start">
-                {STAGES.map((stage, stageIdx) => {
-                  const colTasks = filteredTasks.filter(
-                    (t) => t.stage === stage.id,
-                  );
-                  return (
-                    <section
-                      key={stage.id}
-                      className="card-glass rounded-2xl p-3.5 space-y-3"
-                    >
-                      <div className="flex items-center justify-between px-1">
-                        <h2 className="text-xs font-extrabold uppercase tracking-wider text-(--ink-secondary)">
-                          {stage.label}
-                        </h2>
-                        <span className="mono text-xs font-bold px-2 py-0.5 rounded-full bg-(--bg-subtle) text-(--ink-secondary)">
-                          {colTasks.length}
-                        </span>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        {colTasks.length === 0 ? (
-                          <p className="text-xs text-(--ink-secondary) text-center py-8 border border-dashed border-(--border-subtle) rounded-xl">
-                            Kosong
-                          </p>
-                        ) : (
-                          colTasks.map((task) => {
-                            const p = priorityBadge(task.priority);
-                            const assignee = memberMap.get(task.assigneeId);
-                            const prevStage = STAGES[stageIdx - 1]?.id;
-                            const nextStage = STAGES[stageIdx + 1]?.id;
-                            return (
-                              <article
-                                key={task.id}
-                                className="rounded-xl border border-(--border-subtle) bg-(--bg-surface) p-3.5 space-y-2.5 hover:border-(--accent) transition-colors"
-                              >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="mono text-[11px] font-bold text-(--ink-secondary)">
-                                    {task.code}
-                                  </span>
-                                  <div className="flex items-center gap-1">
-                                    {task.isBlocker && (
-                                      <span
-                                        className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                                        style={{
-                                          backgroundColor: 'var(--rose-soft)',
-                                          color: 'var(--rose)',
-                                        }}
-                                      >
-                                        Blocker
-                                      </span>
-                                    )}
-                                    <span
-                                      className="text-[10px] font-bold px-2 py-0.5 rounded-full"
-                                      style={{
-                                        backgroundColor: p.bg,
-                                        color: p.fg,
-                                      }}
-                                    >
-                                      {p.label}
-                                    </span>
-                                  </div>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={() => setSelectedTaskId(task.id)}
-                                  className="text-left w-full text-sm font-bold leading-snug hover:text-(--accent) transition-colors"
-                                >
-                                  {task.title}
-                                </button>
-
-                                <div className="flex items-center justify-between pt-2 border-t border-(--border-subtle)">
-                                  <div className="flex items-center gap-2">
-                                    <span
-                                      className="h-6 w-6 rounded-full bg-(--accent-soft) text-(--accent) text-[10px] font-extrabold inline-flex items-center justify-center"
-                                      title={assignee?.name}
-                                    >
-                                      {assignee?.initials}
-                                    </span>
-                                    <span className="mono text-[11px] text-(--ink-secondary)">
-                                      {task.hours}j · {task.dueDate}
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center gap-1">
-                                    {prevStage && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          moveTaskStage(task.id, prevStage)
-                                        }
-                                        title="Mundurkan tahap"
-                                        aria-label="Mundurkan tahap"
-                                        className="h-7 w-7 inline-flex items-center justify-center rounded-lg border border-(--border-subtle) hover:bg-(--bg-subtle)"
-                                      >
-                                        <ArrowLeft className="h-3.5 w-3.5" />
-                                      </button>
-                                    )}
-                                    {nextStage && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          moveTaskStage(task.id, nextStage)
-                                        }
-                                        title="Majukan tahap"
-                                        aria-label="Majukan tahap"
-                                        className="h-7 w-7 inline-flex items-center justify-center rounded-lg bg-(--accent-soft) text-(--accent) hover:bg-(--accent) hover:text-white transition-colors"
-                                      >
-                                        <ArrowRight className="h-3.5 w-3.5" />
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              </article>
-                            );
-                          })
-                        )}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
-            ) : (
-              <div className="card-glass rounded-2xl overflow-hidden">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-left text-sm">
-                    <thead className="bg-(--bg-subtle) text-[11px] font-bold uppercase tracking-wider text-(--ink-secondary)">
-                      <tr>
-                        <th className="py-3 px-4">Tugas</th>
-                        <th className="py-3 px-3">Penanggung Jawab</th>
-                        <th className="py-3 px-3">Tahap</th>
-                        <th className="py-3 px-3">Prioritas</th>
-                        <th className="py-3 px-4 text-right">Estimasi</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-(--border-subtle)">
-                      {filteredTasks.map((task) => {
-                        const p = priorityBadge(task.priority);
-                        return (
-                          <tr
-                            key={task.id}
-                            onClick={() => setSelectedTaskId(task.id)}
-                            className="cursor-pointer hover:bg-(--bg-subtle)/50"
-                          >
-                            <td className="py-3 px-4">
-                              <span className="mono text-xs text-(--ink-secondary) mr-2">
-                                {task.code}
-                              </span>
-                              <span className="font-bold">{task.title}</span>
-                            </td>
-                            <td className="py-3 px-3 text-xs">
-                              {memberMap.get(task.assigneeId)?.name}
-                            </td>
-                            <td className="py-3 px-3 text-xs font-semibold">
-                              {STAGES.find((s) => s.id === task.stage)?.label}
-                            </td>
-                            <td className="py-3 px-3">
-                              <span
-                                className="text-[11px] font-bold px-2 py-0.5 rounded-full"
-                                style={{ backgroundColor: p.bg, color: p.fg }}
-                              >
-                                {p.label}
-                              </span>
-                            </td>
-                            <td className="py-3 px-4 text-right mono text-xs">
-                              {task.hours} jam
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            )}
-          </>
-        )}
-
-        {/* TAB 2: DETEKTOR BEBAN TIM */}
-        {tab === 'workload' && (
-          <section className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Member Detail Modal */}
+      <dialog
+        ref={memberDialogRef}
+        onClose={() => setSelectedMemberId(null)}
+        onClick={(e) => {
+          if (e.target === memberDialogRef.current) setSelectedMemberId(null);
+        }}
+        className="m-auto w-[min(480px,calc(100vw-2rem))] craft-card rounded-2xl p-0 text-(--ink)"
+      >
+        {selectedMember && (
+          <div>
+            <div className="flex items-center justify-between px-5 py-4 bg-(--ikea-blue) text-white border-b-[2.5px] border-(--ikea-blue-dark)">
               <div>
-                <h2 className="text-xl font-extrabold">
-                  Detektor Beban Kerja Tim (Real-Time)
+                <h2 className="font-display text-lg font-extrabold">
+                  {selectedMember.name}
                 </h2>
-                <p className="text-xs text-(--ink-secondary)">
-                  Anggota dengan total jam tugas aktif melebihi kapasitas otomatis
-                  ditandai Overload.
+                <p className="text-xs font-semibold opacity-90">
+                  {selectedMember.division} · {selectedMember.roleLabel}
                 </p>
               </div>
               <button
                 type="button"
-                onClick={handleAutoRebalance}
-                className="inline-flex items-center gap-2 min-h-11 px-4 rounded-xl bg-(--accent) hover:bg-(--accent-hover) text-white text-xs font-bold"
+                onClick={() => setSelectedMemberId(null)}
+                aria-label="Close member detail"
+                className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center"
               >
-                <Scale className="h-4 w-4" />
-                <span>Seimbangkan Otomatis</span>
+                <X className="h-4 w-4" />
               </button>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {memberWorkloads.map(
-                ({
-                  member,
-                  activeTasks,
-                  allocatedHours,
-                  utilizationPct,
-                  status,
-                }) => {
-                  const barColor =
-                    status === 'OVERLOAD'
-                      ? 'var(--rose)'
-                      : status === 'OPTIMAL'
-                        ? 'var(--amber)'
-                        : 'var(--emerald)';
-                  return (
-                    <article
-                      key={member.id}
-                      className="card-glass rounded-2xl p-5 space-y-4"
+            <div className="p-5 space-y-2.5 max-h-[60dvh] overflow-y-auto">
+              {activeProject.tasks
+                .filter((t) => t.assigneeId === selectedMember.id)
+                .map((task) => (
+                  <button
+                    key={task.id}
+                    type="button"
+                    onClick={() => {
+                      setSelectedMemberId(null);
+                      setSelectedTaskId(task.id);
+                    }}
+                    className="w-full text-left rounded-xl border-2 border-(--ikea-blue-dark) bg-white p-3 hover:bg-(--bg-yellow-soft) transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-xs font-extrabold truncate">
+                        {task.title}
+                      </p>
+                      <p className="mono text-[11px] text-(--ink-muted)">
+                        {task.code} · due {task.dueDateIso.slice(5)} · {task.hours}h
+                      </p>
+                    </div>
+                    <span
+                      className="px-2 py-0.5 rounded-full text-[10px] font-bold border border-(--ikea-blue-dark) shrink-0"
+                      style={{
+                        backgroundColor: STAGE_META[task.stage].bg,
+                        color: STAGE_META[task.stage].fg,
+                      }}
                     >
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3">
-                          <span className="h-10 w-10 rounded-xl bg-(--accent-soft) text-(--accent) font-extrabold text-sm inline-flex items-center justify-center">
-                            {member.initials}
-                          </span>
-                          <div>
-                            <h3 className="text-sm font-bold">{member.name}</h3>
-                            <p className="text-xs text-(--ink-secondary)">
-                              {member.role}
-                            </p>
-                          </div>
-                        </div>
-
-                        <span
-                          className="mono text-xs font-bold px-2.5 py-1 rounded-full"
-                          style={{
-                            backgroundColor:
-                              status === 'OVERLOAD'
-                                ? 'var(--rose-soft)'
-                                : status === 'OPTIMAL'
-                                  ? 'var(--amber-soft)'
-                                  : 'var(--emerald-soft)',
-                            color: barColor,
-                          }}
-                        >
-                          {status} · {utilizationPct}%
-                        </span>
-                      </div>
-
-                      <div>
-                        <div className="flex justify-between text-xs mono mb-1.5">
-                          <span>Beban Aktif</span>
-                          <span className="font-bold">
-                            {allocatedHours} / {member.capacityHours} jam
-                          </span>
-                        </div>
-                        <div className="h-2 w-full rounded-full bg-(--bg-subtle) overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all duration-300"
-                            style={{
-                              width: `${Math.min(100, utilizationPct)}%`,
-                              backgroundColor: barColor,
-                            }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1.5 pt-2 border-t border-(--border-subtle)">
-                        {activeTasks.length === 0 ? (
-                          <p className="text-xs text-(--ink-secondary)">
-                            Tidak ada tugas aktif — siap membantu rekan tim.
-                          </p>
-                        ) : (
-                          activeTasks.map((t) => (
-                            <button
-                              key={t.id}
-                              type="button"
-                              onClick={() => setSelectedTaskId(t.id)}
-                              className="w-full flex items-center justify-between gap-2 text-xs rounded-lg px-2.5 py-1.5 hover:bg-(--bg-subtle) text-left"
-                            >
-                              <span className="truncate font-medium">
-                                <span className="mono text-(--ink-secondary) mr-1.5">
-                                  {t.code}
-                                </span>
-                                {t.title}
-                              </span>
-                              <span className="mono text-(--ink-secondary) shrink-0">
-                                {t.hours}j
-                              </span>
-                            </button>
-                          ))
-                        )}
-                      </div>
-                    </article>
-                  );
-                },
-              )}
+                      {STAGE_META[task.stage].label}
+                    </span>
+                  </button>
+                ))}
             </div>
-          </section>
+          </div>
         )}
+      </dialog>
 
-        {/* TAB 3: RINGKASAN AKTIVITAS */}
-        {tab === 'activity' && (
-          <section className="card-glass rounded-2xl p-5 sm:p-6 space-y-5">
-            <div className="flex items-center gap-2">
-              <Activity className="h-5 w-5 text-(--accent)" />
-              <h2 className="text-lg font-extrabold">
-                Ringkasan Aktivitas Mingguan
-              </h2>
-            </div>
-
-            <ol className="space-y-3 border-l-2 border-(--border-subtle) ml-2 pl-5">
-              {state.activities.map((act) => (
-                <li key={act.id} className="relative">
-                  <span className="absolute -left-[27px] top-1.5 h-3 w-3 rounded-full bg-(--accent) ring-4 ring-(--bg-surface)" />
-                  <p className="text-sm">
-                    <strong>{act.actor}</strong>{' '}
-                    <span className="text-(--ink-secondary)">{act.action}</span>{' '}
-                    <strong className="text-(--ink-primary)">
-                      {act.target}
-                    </strong>
-                  </p>
-                  <p className="text-xs mono text-(--ink-secondary) mt-0.5">
-                    {act.ts}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-      </main>
-
-      {/* Task Detail Dialog */}
+      {/* Task Detail Modal */}
       <dialog
-        ref={detailDialogRef}
+        ref={taskDialogRef}
         onClose={() => setSelectedTaskId(null)}
         onClick={(e) => {
-          if (e.target === detailDialogRef.current) setSelectedTaskId(null);
+          if (e.target === taskDialogRef.current) setSelectedTaskId(null);
         }}
-        className="m-auto w-[min(540px,calc(100vw-2rem))] rounded-2xl border border-(--border-subtle) bg-(--bg-surface) text-(--ink-primary) p-0 shadow-2xl"
+        className="m-auto w-[min(520px,calc(100vw-2rem))] craft-card rounded-2xl p-0 text-(--ink)"
       >
         {selectedTask && (
           <div>
-            <div className="flex items-start justify-between gap-3 px-5 py-4 border-b border-(--border-subtle)">
+            <div className="flex items-start justify-between gap-3 px-5 py-4 bg-(--ikea-blue) text-white border-b-[2.5px] border-(--ikea-blue-dark)">
               <div>
-                <span className="mono text-xs font-bold text-(--accent)">
-                  {selectedTask.code}
+                <span className="mono text-[11px] font-bold opacity-85">
+                  {selectedTask.code} · {selectedTask.division}
                 </span>
-                <h2 className="text-base font-extrabold mt-0.5">
+                <h2 className="font-display text-base font-extrabold mt-0.5">
                   {selectedTask.title}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={() => setSelectedTaskId(null)}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-(--bg-subtle)"
+                aria-label="Close task detail"
+                className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
-
             <div className="p-5 space-y-4 text-xs">
-              <p className="text-sm text-(--ink-secondary) leading-relaxed">
+              <p className="text-sm text-(--ink-muted) leading-relaxed">
                 {selectedTask.description}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-2 gap-3">
                 <label className="space-y-1">
-                  <span className="font-bold text-(--ink-secondary)">
-                    Penanggung Jawab
-                  </span>
+                  <span className="font-extrabold">Assignee</span>
                   <select
                     value={selectedTask.assigneeId}
                     onChange={(e) =>
-                      reassignTask(selectedTask.id, e.target.value)
+                      handleReassign(selectedTask.id, e.target.value)
                     }
-                    className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+                    className="w-full min-h-10 px-2.5 rounded-xl border-2 border-(--ikea-blue-dark) bg-white font-bold"
                   >
-                    {SEED_MEMBERS.map((m) => (
+                    {activeProject.members.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.name} ({m.role})
+                        {m.name} ({m.division})
                       </option>
                     ))}
                   </select>
                 </label>
 
                 <label className="space-y-1">
-                  <span className="font-bold text-(--ink-secondary)">
-                    Tahap
-                  </span>
+                  <span className="font-extrabold">Stage</span>
                   <select
                     value={selectedTask.stage}
                     onChange={(e) =>
-                      moveTaskStage(
+                      handleChangeStage(
                         selectedTask.id,
                         e.target.value as TaskStage,
                       )
                     }
-                    className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+                    className="w-full min-h-10 px-2.5 rounded-xl border-2 border-(--ikea-blue-dark) bg-white font-bold"
                   >
-                    {STAGES.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.label}
-                      </option>
-                    ))}
+                    <option value="TODO">To Do</option>
+                    <option value="IN_PROGRESS">Doing</option>
+                    <option value="DONE">Done</option>
                   </select>
                 </label>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-(--bg-subtle) px-3.5 py-2.5">
-                <span className="font-semibold">
-                  Status Hambatan (Blocker)
-                </span>
+              <div className="flex items-center justify-between rounded-xl border-2 border-(--ikea-blue-dark) bg-white px-3.5 py-2.5">
+                <span className="font-bold">Blocker flag</span>
                 <button
                   type="button"
-                  onClick={() => toggleBlocker(selectedTask.id)}
-                  className="px-3 py-1.5 rounded-lg font-bold transition-colors"
-                  style={
-                    selectedTask.isBlocker
-                      ? { backgroundColor: 'var(--rose)', color: '#fff' }
-                      : {
-                          backgroundColor: 'var(--bg-surface)',
-                          color: 'var(--ink-primary)',
-                        }
-                  }
+                  onClick={() => handleToggleBlocker(selectedTask.id)}
+                  className="px-3 py-1 rounded-lg font-extrabold border-2 border-(--ikea-blue-dark)"
+                  style={{
+                    backgroundColor: selectedTask.isBlocker
+                      ? 'var(--status-red)'
+                      : 'var(--bg-yellow)',
+                    color: selectedTask.isBlocker ? '#FFFFFF' : '#0B192C',
+                  }}
                 >
-                  {selectedTask.isBlocker
-                    ? 'Hapus Tanda Blocker'
-                    : 'Tandai Blocker'}
+                  {selectedTask.isBlocker ? 'Remove Blocker' : 'Mark Blocker'}
                 </button>
               </div>
 
-              {/* Comments */}
-              <div className="space-y-2.5 pt-2 border-t border-(--border-subtle)">
-                <p className="font-bold flex items-center gap-1.5">
-                  <MessageSquare className="h-3.5 w-3.5 text-(--accent)" />
-                  <span>Diskusi ({selectedTask.comments.length})</span>
+              <div className="space-y-2 pt-2 border-t-2 border-dashed border-(--ikea-blue-dark)/20">
+                <p className="font-extrabold flex items-center gap-1.5">
+                  <MessageSquare className="h-3.5 w-3.5 text-(--ikea-blue)" />
+                  <span>Comments ({selectedTask.comments.length})</span>
                 </p>
                 {selectedTask.comments.map((c) => (
                   <div
                     key={c.id}
-                    className="rounded-xl bg-(--bg-subtle) p-3 space-y-0.5"
+                    className="rounded-xl border border-(--ikea-blue-dark)/30 bg-white p-2.5"
                   >
                     <div className="flex justify-between text-[11px]">
                       <strong>{c.author}</strong>
-                      <span className="mono text-(--ink-secondary)">{c.ts}</span>
+                      <span className="mono text-(--ink-muted)">{c.ts}</span>
                     </div>
-                    <p className="text-xs text-(--ink-primary)">{c.text}</p>
+                    <p className="mt-0.5 text-xs">{c.text}</p>
                   </div>
                 ))}
                 <form onSubmit={handleAddComment} className="flex gap-2">
                   <input
                     value={commentText}
                     onChange={(e) => setCommentText(e.target.value)}
-                    placeholder="Tulis pembaruan singkat..."
-                    className="flex-1 min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+                    placeholder="Write a comment..."
+                    className="flex-1 min-h-10 px-3 rounded-xl border-2 border-(--ikea-blue-dark) bg-white"
                   />
                   <button
                     type="submit"
-                    className="min-h-10 px-3.5 rounded-xl bg-(--accent) text-white font-bold inline-flex items-center gap-1"
+                    aria-label="Send comment"
+                    className="min-h-10 px-3.5 rounded-xl bg-(--ikea-blue) text-white border-2 border-(--ikea-blue-dark) inline-flex items-center"
                   >
-                    <Send className="h-3.5 w-3.5" />
+                    <Send className="h-4 w-4" />
                   </button>
                 </form>
               </div>
@@ -1069,84 +465,70 @@ export function App() {
         )}
       </dialog>
 
-      {/* New Task Dialog */}
+      {/* New Task Modal */}
       <dialog
         ref={addDialogRef}
         onClick={(e) => {
           if (e.target === addDialogRef.current) addDialogRef.current?.close();
         }}
-        className="m-auto w-[min(460px,calc(100vw-2rem))] rounded-2xl border border-(--border-subtle) bg-(--bg-surface) text-(--ink-primary) p-0 shadow-2xl"
+        className="m-auto w-[min(460px,calc(100vw-2rem))] craft-card rounded-2xl p-0 text-(--ink)"
       >
-        <div className="flex items-center justify-between px-5 py-4 border-b border-(--border-subtle)">
-          <h2 className="text-base font-bold">Buat Tugas Baru</h2>
+        <div className="flex items-center justify-between px-5 py-4 bg-(--ikea-blue) text-white border-b-[2.5px] border-(--ikea-blue-dark)">
+          <h2 className="font-display text-base font-extrabold">
+            Pin a New Task!
+          </h2>
           <button
             type="button"
             onClick={() => addDialogRef.current?.close()}
-            className="h-9 w-9 inline-flex items-center justify-center rounded-lg hover:bg-(--bg-subtle)"
+            aria-label="Close new task modal"
+            className="h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 inline-flex items-center justify-center"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
-        <form onSubmit={handleCreateTask} className="p-5 space-y-3.5 text-xs">
+        <form onSubmit={handleCreateTask} className="p-5 space-y-3 text-xs">
           <label className="block space-y-1">
-            <span className="font-semibold">Judul Tugas *</span>
+            <span className="font-extrabold">Task Title *</span>
             <input
               required
               value={newTask.title}
               onChange={(e) =>
                 setNewTask((t) => ({ ...t, title: e.target.value }))
               }
-              placeholder="Contoh: Uji responsivitas di iPhone SE"
-              className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+              placeholder="e.g. Polish landing page confetti"
+              className="w-full min-h-10 px-3 rounded-xl border-2 border-(--ikea-blue-dark) bg-white font-semibold"
             />
           </label>
           <label className="block space-y-1">
-            <span className="font-semibold">Deskripsi</span>
+            <span className="font-extrabold">Description</span>
             <textarea
               rows={2}
               value={newTask.description}
               onChange={(e) =>
                 setNewTask((t) => ({ ...t, description: e.target.value }))
               }
-              className="w-full px-3 py-2 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+              className="w-full px-3 py-2 rounded-xl border-2 border-(--ikea-blue-dark) bg-white"
             />
           </label>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1">
-              <span className="font-semibold">Anggota</span>
+              <span className="font-extrabold">Assignee</span>
               <select
                 value={newTask.assigneeId}
                 onChange={(e) =>
                   setNewTask((t) => ({ ...t, assigneeId: e.target.value }))
                 }
-                className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+                className="w-full min-h-10 px-2.5 rounded-xl border-2 border-(--ikea-blue-dark) bg-white font-semibold"
               >
-                {SEED_MEMBERS.map((m) => (
+                {activeProject.members.map((m) => (
                   <option key={m.id} value={m.id}>
-                    {m.name}
+                    {m.name} ({m.division})
                   </option>
                 ))}
               </select>
             </label>
             <label className="space-y-1">
-              <span className="font-semibold">Prioritas</span>
-              <select
-                value={newTask.priority}
-                onChange={(e) =>
-                  setNewTask((t) => ({
-                    ...t,
-                    priority: e.target.value as Priority,
-                  }))
-                }
-                className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
-              >
-                <option value="TINGGI">Tinggi</option>
-                <option value="SEDANG">Sedang</option>
-                <option value="RENDAH">Rendah</option>
-              </select>
-            </label>
-            <label className="space-y-1">
-              <span className="font-semibold">Estimasi (Jam)</span>
+              <span className="font-extrabold">Hours</span>
               <input
                 type="number"
                 min="1"
@@ -1155,17 +537,32 @@ export function App() {
                 onChange={(e) =>
                   setNewTask((t) => ({ ...t, hours: Number(e.target.value) }))
                 }
-                className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm mono"
+                className="w-full min-h-10 px-3 rounded-xl border-2 border-(--ikea-blue-dark) bg-white mono font-bold"
               />
             </label>
             <label className="space-y-1">
-              <span className="font-semibold">Tenggat</span>
+              <span className="font-extrabold">Deadline</span>
               <input
-                value={newTask.dueDate}
+                type="date"
+                value={newTask.dueDateIso}
                 onChange={(e) =>
-                  setNewTask((t) => ({ ...t, dueDate: e.target.value }))
+                  setNewTask((t) => ({ ...t, dueDateIso: e.target.value }))
                 }
-                className="w-full min-h-10 px-3 rounded-xl border border-(--border-subtle) bg-(--bg-ground) text-sm"
+                className="w-full min-h-10 px-2.5 rounded-xl border-2 border-(--ikea-blue-dark) bg-white mono"
+              />
+            </label>
+            <label className="space-y-1">
+              <span className="font-extrabold">Suggested Finish</span>
+              <input
+                type="date"
+                value={newTask.suggestedFinishIso}
+                onChange={(e) =>
+                  setNewTask((t) => ({
+                    ...t,
+                    suggestedFinishIso: e.target.value,
+                  }))
+                }
+                className="w-full min-h-10 px-2.5 rounded-xl border-2 border-(--ikea-blue-dark) bg-white mono"
               />
             </label>
           </div>
@@ -1177,36 +574,35 @@ export function App() {
                 setNewTask((t) => ({ ...t, isBlocker: e.target.checked }))
               }
             />
-            <span className="font-semibold">Tandai sebagai Blocker</span>
+            <span className="font-extrabold">Mark as Blocker</span>
           </label>
           <div className="pt-2 flex justify-end gap-2">
             <button
               type="button"
               onClick={() => addDialogRef.current?.close()}
-              className="min-h-10 px-4 rounded-xl border border-(--border-subtle) font-semibold"
+              className="min-h-10 px-4 rounded-xl border-2 border-(--ikea-blue-dark) bg-white font-bold"
             >
-              Batal
+              Cancel
             </button>
             <button
               type="submit"
-              className="min-h-10 px-5 rounded-xl bg-(--accent) text-white font-bold"
+              className="min-h-10 px-5 rounded-xl bg-(--ikea-blue) text-white border-2 border-(--ikea-blue-dark) shadow-[2px_2px_0_#003366] font-extrabold"
             >
-              Simpan Tugas
+              Pin Task!
             </button>
           </div>
         </form>
       </dialog>
 
-      {/* Toast */}
+      {/* Playful Toast */}
       {toast && (
         <div
           role="status"
-          className="fixed right-4 bottom-4 z-50 card-glass rounded-xl px-4 py-3 text-xs font-semibold border-(--accent-border) flex items-center gap-2 max-w-sm"
+          className="fixed right-4 bottom-24 z-50 craft-pill rounded-full px-4 py-2 text-xs font-extrabold text-(--ikea-blue-dark)"
         >
-          <CheckCircle2 className="h-4 w-4 text-(--accent) shrink-0" />
-          <span>{toast}</span>
+          {toast}
         </div>
       )}
-    </div>
+    </AppShell>
   );
 }

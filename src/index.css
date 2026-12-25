@@ -1,64 +1,48 @@
 @import "tailwindcss";
 
-:root,
-html[data-theme="light"] {
-  color-scheme: light;
-  --bg-ground: #F8FAFC;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F1F5F9;
-  --bg-dot: rgba(15, 23, 42, 0.055);
-  --ink-primary: #09090B;
-  --ink-secondary: #52525B;
-  --border-subtle: #E2E8F0;
-  --accent: #2563EB;
-  --accent-hover: #1D4ED8;
-  --accent-soft: rgba(37, 99, 235, 0.10);
-  --accent-border: rgba(37, 99, 235, 0.28);
-  --emerald: #059669;
-  --emerald-soft: rgba(5, 150, 105, 0.11);
-  --amber: #D97706;
-  --amber-soft: rgba(217, 119, 6, 0.12);
-  --rose: #E11D48;
-  --rose-soft: rgba(225, 29, 72, 0.11);
-  --glass: rgba(255, 255, 255, 0.88);
-  --shadow-card: 0 10px 28px -14px rgba(15, 23, 42, 0.10);
+:root {
+  --bg-yellow: #FFDA1A;
+  --bg-yellow-soft: #FFE55C;
+  --bg-dot: rgba(0, 58, 117, 0.14);
+
+  --ikea-blue: #0058AB;
+  --ikea-blue-hover: #00478A;
+  --ikea-blue-dark: #003366;
+  --ikea-blue-soft: #DBEAFE;
+
+  --surface-cream: #FFFDF2;
+  --surface-white: #FFFFFF;
+  --ink: #0B192C;
+  --ink-muted: #3B4E6B;
+
+  --status-green: #16A34A;
+  --status-green-bg: #DCFCE7;
+  --status-red: #DC2626;
+  --status-red-bg: #FEE2E2;
+  --status-amber: #D97706;
+  --status-amber-bg: #FEF3C7;
+
+  --shadow-hard: 4px 4px 0px #003366;
+  --shadow-hard-lg: 6px 6px 0px #003366;
+  --shadow-hard-sm: 2px 2px 0px #003366;
 }
 
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --bg-ground: #09090B;
-  --bg-surface: #121216;
-  --bg-subtle: #1C1C22;
-  --bg-dot: rgba(161, 161, 170, 0.09);
-  --ink-primary: #FAFAFA;
-  --ink-secondary: #A1A1AA;
-  --border-subtle: rgba(161, 161, 170, 0.16);
-  --accent: #3B82F6;
-  --accent-hover: #2563EB;
-  --accent-soft: rgba(59, 130, 246, 0.16);
-  --accent-border: rgba(59, 130, 246, 0.34);
-  --emerald: #34D399;
-  --emerald-soft: rgba(52, 211, 153, 0.15);
-  --amber: #FBBF24;
-  --amber-soft: rgba(251, 191, 36, 0.15);
-  --rose: #FB7185;
-  --rose-soft: rgba(251, 113, 133, 0.16);
-  --glass: rgba(18, 18, 22, 0.84);
-  --shadow-card: 0 14px 36px -14px rgba(0, 0, 0, 0.6);
+* {
+  box-sizing: border-box;
 }
 
 body {
   margin: 0;
   font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-  background-color: var(--bg-ground);
-  background-image:
-    radial-gradient(var(--bg-dot) 1px, transparent 1px),
-    radial-gradient(760px 320px at 14% -8%, var(--accent-soft), transparent 62%),
-    radial-gradient(640px 280px at 88% 0%, var(--emerald-soft), transparent 60%);
-  background-size: 22px 22px, 100% 100%, 100% 100%;
-  background-attachment: fixed;
-  color: var(--ink-primary);
+  background-color: var(--bg-yellow);
+  background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+  background-size: 24px 24px;
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
 }
 
 .mono {
@@ -66,15 +50,64 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.card-glass {
-  background-color: var(--glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
+.craft-card {
+  background-color: var(--surface-cream);
+  border: 2.5px solid var(--ikea-blue-dark);
+  box-shadow: var(--shadow-hard);
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.craft-card-interactive:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-hard-lg);
+}
+
+.craft-card-interactive:active {
+  transform: translate(1px, 1px);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.craft-pill {
+  background-color: var(--surface-cream);
+  border: 2.5px solid var(--ikea-blue-dark);
+  box-shadow: var(--shadow-hard-sm);
+}
+
+.sticky-note {
+  border: 2.5px solid var(--ikea-blue-dark);
+  box-shadow: 5px 5px 0px rgba(0, 51, 102, 0.92);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-note:hover {
+  transform: rotate(0deg) translateY(-4px) scale(1.02) !important;
+  box-shadow: 8px 8px 0px #003366;
+  z-index: 10;
+}
+
+.hatch-deadline {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(0, 88, 171, 0.12),
+    rgba(0, 88, 171, 0.12) 6px,
+    transparent 6px,
+    transparent 12px
+  );
+}
+
+.hatch-suggested {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(245, 158, 11, 0.2),
+    rgba(245, 158, 11, 0.2) 6px,
+    transparent 6px,
+    transparent 12px
+  );
 }
 
 dialog::backdrop {
-  background: rgba(9, 9, 11, 0.55);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 32, 68, 0.55);
+  backdrop-filter: blur(3px);
 }
