@@ -187,7 +187,7 @@ export function CalendarPage({
                 <div className="min-w-0">
                   <p className="text-xs font-extrabold truncate">{t.title}</p>
                   <p className="text-[11px] text-(--ink-muted) mono">
-                    {t.code} · {memberMap.get(t.assigneeId)?.name}
+                    {t.code} · {memberMap.get(t.assigneeId)?.name ?? 'unassigned'}
                   </p>
                 </div>
                 <span

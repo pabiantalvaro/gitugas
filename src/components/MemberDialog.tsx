@@ -1,10 +1,14 @@
+import { Pencil, Trash2 } from 'lucide-react';
 import { STAGE_META, type Member, type Task } from '../data';
 import { Modal } from './Modal';
+import { BTN, BTN_DANGER } from './ui';
 
 interface MemberDialogProps {
   member: Member;
   tasks: Task[];
   onSelectTask: (taskId: string) => void;
+  onEdit: () => void;
+  onDelete: () => void;
   onClose: () => void;
 }
 
@@ -12,6 +16,8 @@ export function MemberDialog({
   member,
   tasks,
   onSelectTask,
+  onEdit,
+  onDelete,
   onClose,
 }: MemberDialogProps) {
   return (
@@ -21,6 +27,14 @@ export function MemberDialog({
       onClose={onClose}
     >
       <div className="p-5 space-y-2.5 max-h-[60dvh] overflow-y-auto">
+        <div className="flex justify-end gap-2 text-xs">
+          <button type="button" onClick={onEdit} className={BTN}>
+            <Pencil className="h-3.5 w-3.5" /> Edit
+          </button>
+          <button type="button" onClick={onDelete} className={BTN_DANGER}>
+            <Trash2 className="h-3.5 w-3.5" /> Delete
+          </button>
+        </div>
         {tasks
           .filter((t) => t.assigneeId === member.id)
           .map((task) => (

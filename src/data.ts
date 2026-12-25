@@ -13,7 +13,9 @@ export interface Member {
   skinColor: string;
   bgTint: string;
   hasGlasses?: boolean;
-  avatarUrl?: string;
+  /** File name in public/avatars, without extension. */
+  avatar?: string;
+  cardColor?: string;
 }
 
 export interface TaskComment {
@@ -63,6 +65,25 @@ export const STAGE_META: Record<
 
 export const DIVISIONS: Division[] = ['code', 'ui/ux', 'qa & docs', 'strategy'];
 
+export const AVATARS = [
+  'thor',
+  'sue-storm',
+  'shang-chi',
+  'dr-doom',
+  'gambit',
+];
+
+export const CARD_COLORS = [
+  '#0F62FE', // electric blue
+  '#E11D48', // bold coral red
+  '#059669', // emerald green
+  '#4338CA', // deep indigo
+  '#EA580C', // vibrant orange
+];
+
+export const avatarUrl = (name: string) =>
+  `${import.meta.env.BASE_URL}avatars/${name}.png`;
+
 export const SEED_PROJECTS: TeamProject[] = [
   {
     id: 'axis-2026',
@@ -91,7 +112,6 @@ export const SEED_PROJECTS: TeamProject[] = [
         hairColor: '#3B2314',
         skinColor: '#EBB990',
         bgTint: '#FEF9C3',
-        avatarUrl: `${import.meta.env.BASE_URL}avatars/sue-storm.png`,
       },
       {
         id: 'm-garuda',

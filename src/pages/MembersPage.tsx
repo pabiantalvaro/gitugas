@@ -1,10 +1,18 @@
-import { MessageSquare } from 'lucide-react';
-import type { Member, Task } from '../data';
+import { MessageSquare, Plus } from 'lucide-react';
+import { BTN_PRIMARY } from '../components/ui';
+import {
+  AVATARS,
+  CARD_COLORS,
+  avatarUrl,
+  type Member,
+  type Task,
+} from '../data';
 
 interface MembersPageProps {
   members: Member[];
   tasks: Task[];
   onSelectMember: (member: Member) => void;
+  onAddMember: () => void;
 }
 
 function PortraitAvatar({ member }: { member: Member }) {
@@ -81,34 +89,18 @@ function PortraitAvatar({ member }: { member: Member }) {
   );
 }
 
-const CARD_COLORS = [
-  '#0F62FE', // electric blue
-  '#E11D48', // bold coral red
-  '#059669', // emerald green
-  '#4338CA', // deep indigo
-  '#EA580C', // vibrant orange
-];
-
-const BASE_URL = import.meta.env.BASE_URL;
-
-const DEFAULT_AVATARS = [
-  `${BASE_URL}avatars/thor.png`,
-  `${BASE_URL}avatars/sue-storm.png`,
-  `${BASE_URL}avatars/shang-chi.png`,
-  `${BASE_URL}avatars/dr-doom.png`,
-  `${BASE_URL}avatars/gambit.png`,
-];
-
 export function MembersPage({
   members,
   tasks,
   onSelectMember,
+  onAddMember,
 }: MembersPageProps) {
   return (
     <section aria-label="Team members overview" className="pt-14 sm:pt-16 pb-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-24">
         {members.map((member, idx) => {
-          const cardColor = CARD_COLORS[idx % CARD_COLORS.length]!;
+          const cardColor =
+            member.cardColor ?? CARD_COLORS[idx % CARD_COLORS.length]!;
           const memberTasks = tasks.filter((t) => t.assigneeId === member.id);
           const doneCount = memberTasks.filter((t) => t.stage === 'DONE').length;
           const totalCount = memberTasks.length;
@@ -178,7 +170,7 @@ export function MembersPage({
                 {/* Right: cutout portrait breaking higher above top edge */}
                 <div className="pointer-events-none absolute bottom-0 right-0 z-10 flex items-end justify-end overflow-visible">
                   <img
-                    src={DEFAULT_AVATARS[idx % DEFAULT_AVATARS.length]}
+                    src={avatarUrl(member.avatar ?? AVATARS[idx % AVATARS.length]!)}
                     alt={member.name}
                     className="h-[214px] w-auto object-contain object-bottom select-none transition-transform duration-200 group-hover:scale-[1.03]"
                   />
@@ -217,6 +209,16 @@ export function MembersPage({
             </div>
           );
         })}
+      </div>
+      {members.length === 0 && (
+        <p className="text-sm text-(--ink-muted) text-center">
+          No members yet.
+        </p>
+      )}
+      <div className="flex justify-center pt-8">
+        <button type="button" onClick={onAddMember} className={BTN_PRIMARY}>
+          <Plus className="h-4 w-4" /> Add Member
+        </button>
       </div>
     </section>
   );

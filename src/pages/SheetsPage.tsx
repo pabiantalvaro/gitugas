@@ -99,12 +99,12 @@ export function SheetsPage({
                         {task.title}
                       </button>
                       <p className="sm:hidden mono text-[11px] text-(--ink-muted) mt-0.5">
-                        {task.code} · {memberMap.get(task.assigneeId)?.name} · due{' '}
+                        {task.code} · {memberMap.get(task.assigneeId)?.name ?? 'unassigned'} · due{' '}
                         {task.dueDateIso.slice(5)}
                       </p>
                     </td>
                     <td className="hidden sm:table-cell py-2.5 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 font-semibold whitespace-nowrap">
-                      {memberMap.get(task.assigneeId)?.name}
+                      {memberMap.get(task.assigneeId)?.name ?? 'unassigned'}
                     </td>
                     <td className="hidden sm:table-cell py-2.5 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-(--ikea-blue) font-bold whitespace-nowrap">
                       {task.division}

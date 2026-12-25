@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
+  AVATARS,
+  CARD_COLORS,
   SEED_PROJECTS,
+  type Division,
+  type Member,
   type Priority,
   type Task,
   type TaskStage,
@@ -24,6 +28,26 @@ export interface TaskInput {
   isBlocker: boolean;
 }
 
+export interface MemberInput {
+  name: string;
+  division: Division;
+  roleLabel: string;
+  capacityHours: number;
+  avatar: string;
+}
+
+/** Older saves picked avatar and card colour by position: pin them down. */
+function migrate(projects: TeamProject[]): TeamProject[] {
+  return projects.map((p) => ({
+    ...p,
+    members: p.members.map((m, i) => ({
+      ...m,
+      avatar: m.avatar ?? AVATARS[i % AVATARS.length]!,
+      cardColor: m.cardColor ?? CARD_COLORS[i % CARD_COLORS.length]!,
+    })),
+  }));
+}
+
 function nextNumber(p: TeamProject): number {
   return Math.max(
     p.nextTaskNumber ?? 101,
@@ -36,12 +60,12 @@ function loadProjects(): TeamProject[] {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as TeamProject[];
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) return migrate(parsed);
     }
   } catch {
     // fallback
   }
-  return SEED_PROJECTS;
+  return migrate(SEED_PROJECTS);
 }
 
 export function useStore() {
@@ -177,8 +201,46 @@ export function useStore() {
       }));
     },
 
+    createMember(input: MemberInput) {
+      updateProject((p) => {
+        const member: Member = {
+          ...input,
+          id: `m-${Date.now()}`,
+          cardColor: CARD_COLORS[p.members.length % CARD_COLORS.length]!,
+          shirtColor: '#0058AB',
+          hairColor: '#1E293B',
+          skinColor: '#F3C69F',
+          bgTint: '#E0F2FE',
+        };
+        return { ...p, members: [...p.members, member] };
+      });
+    },
+
+    editMember(memberId: string, input: MemberInput) {
+      updateProject((p) => ({
+        ...p,
+        members: p.members.map((m) =>
+          m.id === memberId ? { ...m, ...input } : m,
+        ),
+        tasks: p.tasks.map((t) =>
+          t.assigneeId === memberId ? { ...t, division: input.division } : t,
+        ),
+      }));
+    },
+
+    /** Their tasks stay on the board as unassigned. */
+    deleteMember(memberId: string) {
+      updateProject((p) => ({
+        ...p,
+        members: p.members.filter((m) => m.id !== memberId),
+        tasks: p.tasks.map((t) =>
+          t.assigneeId === memberId ? { ...t, assigneeId: '' } : t,
+        ),
+      }));
+    },
+
     resetDemo() {
-      setProjects(SEED_PROJECTS);
+      setProjects(migrate(SEED_PROJECTS));
       setActiveProjectId(SEED_PROJECTS[0]!.id);
     },
   };

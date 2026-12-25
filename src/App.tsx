@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState } from 'react';
 import { AppShell, type PageRoute } from './components/AppShell';
 import { MemberDialog } from './components/MemberDialog';
+import { MemberFormDialog } from './components/MemberFormDialog';
 import { TaskDetailDialog } from './components/TaskDetailDialog';
 import { TaskFormDialog } from './components/TaskFormDialog';
 import { STAGE_META, type TaskStage } from './data';
@@ -13,7 +14,8 @@ import { useStore } from './store';
 type Dialog =
   | { type: 'member'; id: string }
   | { type: 'task'; id: string }
-  | { type: 'taskForm'; id?: string };
+  | { type: 'taskForm'; id?: string }
+  | { type: 'memberForm'; id?: string };
 
 export function App() {
   const store = useStore();
@@ -45,6 +47,23 @@ export function App() {
     showToast(`${target.code} deleted`);
   };
 
+  const openMember = (id: string) => setDialog({ type: 'member', id });
+  const openNewMember = () => setDialog({ type: 'memberForm' });
+
+  const deleteMember = (id: string) => {
+    const target = project.members.find((m) => m.id === id);
+    if (
+      !target ||
+      !window.confirm(
+        `Delete ${target.name}? Their tasks will become unassigned.`,
+      )
+    )
+      return;
+    store.deleteMember(id);
+    close();
+    showToast(`${target.name} removed`);
+  };
+
   const changeStage = (taskId: string, stage: TaskStage) => {
     store.setStage(taskId, stage);
     showToast(`Moved to ${STAGE_META[stage].label}`);
@@ -62,6 +81,11 @@ export function App() {
   const editing =
     dialog?.type === 'taskForm'
       ? project.tasks.find((t) => t.id === dialog.id)
+      : undefined;
+
+  const editingMember =
+    dialog?.type === 'memberForm'
+      ? project.members.find((m) => m.id === dialog.id)
       : undefined;
 
   return (
@@ -87,7 +111,8 @@ export function App() {
         <MembersPage
           members={project.members}
           tasks={project.tasks}
-          onSelectMember={(m) => setDialog({ type: 'member', id: m.id })}
+          onSelectMember={(m) => openMember(m.id)}
+          onAddMember={openNewMember}
         />
       )}
 
@@ -124,6 +149,8 @@ export function App() {
           member={member}
           tasks={project.tasks}
           onSelectTask={openTask}
+          onEdit={() => setDialog({ type: 'memberForm', id: member.id })}
+          onDelete={() => deleteMember(member.id)}
           onClose={close}
         />
       )}
@@ -157,6 +184,26 @@ export function App() {
               close();
               showToast(`${created.code} pinned to board!`);
             }
+          }}
+        />
+      )}
+
+      {dialog?.type === 'memberForm' && (
+        <MemberFormDialog
+          key={editingMember?.id ?? 'new'}
+          member={editingMember}
+          onClose={() =>
+            editingMember ? openMember(editingMember.id) : close()
+          }
+          onSubmit={(input) => {
+            if (editingMember) {
+              store.editMember(editingMember.id, input);
+              openMember(editingMember.id);
+            } else {
+              store.createMember(input);
+              close();
+            }
+            showToast(`${input.name} saved`);
           }}
         />
       )}
