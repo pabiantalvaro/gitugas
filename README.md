@@ -1,137 +1,70 @@
 # giTugas — Playful Team Task Studio
 
-> **Platform kolaborasi proyek tim, pembagian penugasan kerja, pelacakan progres berbobot, dan deteksi beban kerja secara visual.**
-> Dikembangkan untuk **AXIS 2026 — Frontend Development Competition** (*Application eXcellence in Information Systems*).
+**AXIS 2026 | Frontend Development Competition | GALAKSI 2026**
 
-- **Tema Resmi:** *"Empowering Organizations & Digital Enterprises through Innovative and User-Centered Web Interfaces"*
-- **Kategori Studi Kasus:** **Kategori C — Collaborative Digital Enterprise Platform**
-- **Live Demo (Cloudflare Workers):** https://gitugas.aldebaran26adhitya.workers.dev
-- **Repositori:** https://github.com/pabiantalvaro/gitugas
+- **Kategori:** C
+- **Tim:** STUROTECH
+- **Perguruan Tinggi:** Universitas Indonesia
+- **Status proyek:** Siap dinilai
 
 ---
 
-## Anggota Tim
+## 1. Ringkasan Proyek
 
-| Nama | Peran | Status | Universitas |
+Dalam proyek tim lintas divisi (*code*, *ui/ux*, *qa & docs*, *strategy*), tim sering menghadapi tiga kendala utama: **ketimpangan beban kerja tidak terlihat** hingga mendekati tenggat waktu, **progres aktual kabur** karena status *Doing* sering disamakan dengan *To Do* atau *Done*, serta **alat manajemen yang terasa kaku** sehingga anggota tim jarang memperbarui status maupun berdiskusi di konteks tugas.
+
+**giTugas** hadir sebagai platform kolaborasi proyek tim bergaya *playful craft studio* yang menyatukan empat sudut pandang tersinkronisasi — **Members**, **Tasks**, **Calendar**, dan **Sheets** — dalam satu aplikasi web ringan. Pengguna (ketua tim, anggota lintas divisi, dan evaluator jadwal) dapat membagi penugasan, melacak progres berbobot (*Done* 100%, *Doing* 45%, *To Do* 0%), mendeteksi beban kerja berlebih atau *blocker* secara visual, membedakan *Deadline* dari *Suggested Finish*, serta menyimpan seluruh perubahan secara otomatis melalui `localStorage` tanpa perlu konfigurasi backend.
+
+---
+
+## 2. Kategori Studi Kasus
+
+Pilih satu kategori yang sesuai:
+
+- **A. Business & Enterprise Digitalization:** digitalisasi proses bisnis, produk, transaksi, dan persediaan.
+- **B. Organizational Management & Governance:** pengajuan layanan, persetujuan, dan pemantauan administrasi organisasi.
+- **C. Collaborative Digital Enterprise Platform:** manajemen proyek, kolaborasi, pembagian tugas, dan ringkasan aktivitas.
+
+**Kategori terpilih:** **Kategori C — Collaborative Digital Enterprise Platform**, karena **giTugas** berfokus penuh pada kolaborasi proyek tim lintas divisi, pembagian penugasan kerja, pelacakan progres berbobot secara *real-time*, deteksi beban kerja/*blocker*, diskusi komentar kontekstual, serta ringkasan aktivitas tim melalui 4 tampilan terintegrasi.
+
+---
+
+## 3. Fitur Utama
+
+| No. | Fitur | Peran pengguna | Keterangan |
 | --- | --- | --- | --- |
-| Fabian Alvaro Muhammad | UI/UX Researcher | Ketua Tim | Universitas Indonesia |
-| Aldebaran Rahman Adhitya | DevOps Engineer | Anggota 1 | Universitas Indonesia |
-| Muhammad Garuda Kusuma Putra | Backend Engineer | Anggota 2 | Universitas Indonesia |
+| 1 | Navigasi ke fitur utama | Semua pengguna | Header persisten dengan wordmark **giTugas**, navigasi pill 4 tab (**Members**, **Tasks**, **Calendar**, **Sheets**), *project switcher*, tombol tambah tugas, *floating progress bar*, dan tombol **Reset Demo**. |
+| 2 | Pengelompokan & penyaringan tampilan data | Ketua tim, Anggota, Evaluator | Tab **Sheets** menyediakan 3 mode pengelompokan instan (**By Person**, **By Tasks**, **By Division**) serta tab **Calendar** untuk melihat tugas berdasarkan tanggal terpilih. |
+| 3 | Papan *Sticky Notes* & siklus status tugas | Anggota & Ketua tim | Papan interaktif untuk menambah tugas baru (judul, deskripsi, *assignee*, prioritas, estimasi jam, *deadline*, *suggested finish*, dan *flag blocker*), mengganti tahap cepat (`To Do` → `Doing` → `Done` → `To Do`), serta berdiskusi melalui kolom komentar di modal detail tugas. |
+| 4 | Kartu *Members*, *Weighted Progress %* & deteksi beban kerja | Ketua tim & Semua pengguna | Menampilkan avatar *cutout* anggota, persentase progres berbobot (*Done* 100%, *Doing* 45%, *To Do* 0%), penghitung komentar aktif, dan titik status bercahaya hijau/merah (*On track* / *Needs attention*) saat anggota mengalami *overload* atau memiliki *blocker* aktif. |
+| 5 | Kalender Dual-Marker (*Deadline* vs *Suggested Finish*) | Evaluator jadwal & Semua pengguna | Kalender Desember 2026 dengan penanda **Deadline** (biru, ikon bendera), **Suggested Finish** (kuning, ikon petir), dan **Done** (hijau, ikon centang) agar tim tidak baru selesai tepat di hari-H. |
+| 6 | Persistensi lokal & *Reset Demo* | Semua pengguna / Juri | Seluruh perubahan tersimpan otomatis di browser melalui `localStorage` (`gitugas_ikea_v3`) dengan tombol **Reset** untuk mengembalikan data contoh ke kondisi awal. |
 
 ---
 
-## Ringkasan Masalah & Solusi
+## 4. Teknologi yang Digunakan
 
-Dalam proyek tim lintas divisi (*code*, *ui/ux*, *qa & docs*, *strategy*), tim sering mengalami tiga kendala utama:
-1. **Ketimpangan beban kerja tidak terlihat** hingga mendekati tenggat waktu.
-2. **Progres aktual kabur** karena tugas berstatus *Doing* sering dianggap sama dengan *To Do* atau *Done*.
-3. **Alat manajemen terasa kaku** sehingga anggota tim jarang memperbarui status maupun berdiskusi di konteks tugas.
-
-**giTugas** hadir sebagai antarmuka web kolaboratif bergaya *playful craft studio* (terinspirasi kontras tegas biru–kuning bergaya katalog IKEA) yang menyatukan **4 sudut pandang terhubung** dalam satu aplikasi ringan: **Members**, **Tasks**, **Calendar**, dan **Sheets**—tanpa perlu konfigurasi backend agar dapat langsung didemonstrasikan secara *end-to-end* dengan data contoh.
+- **Teknologi frontend:** HTML5, CSS3, TypeScript 5.8 (`strict: true`), **React 19**, **Vite 6** (`base: './'`), **Tailwind CSS v4** (`@tailwindcss/vite`), dan **Lucide React** (ikon antarmuka).
+- **Sumber data:** Data simulasi terstruktur (*seed data*) pada `src/data.ts` dengan persistensi penuh di sisi klien menggunakan Web `localStorage` API (`gitugas_ikea_v3`), sehingga seluruh alur utama dapat langsung dicoba tanpa backend.
+- **Hosting:** **Cloudflare Workers** (aset statis global dengan HTTPS otomatis melalui `cf deploy ./dist`) — https://gitugas.aldebaran26adhitya.workers.dev.
 
 ---
 
-## Fitur Utama
+## 5. Alur Pengguna
 
-### 1. Members — Ringkasan Anggota & Deteksi Beban Kerja
-- Kartu profil anggota dengan avatar cutout karakter, warna kartu berbeda, label divisi, serta jumlah komentar aktif.
-- **Indikator Progres Berbobot (*Weighted Progress %*):** menghitung penyelesaian tugas berdasarkan tahap (`Done` = 100%, `Doing` = 45%, `To Do` = 0%).
-- **Status Beban Kerja & Blocker:** titik status bercahaya menandai anggota yang **On track** (hijau) atau **Needs attention** (merah) ketika memiliki *blocker* aktif atau beban kerja berlebih.
-- **Modal Detail Anggota:** klik kartu anggota untuk meninjau daftar tugas dan beban kerja spesifik anggota tersebut.
-
-### 2. Tasks — Papan Sticky Notes Interaktif
-- Tampilan papan *sticky notes* dengan pin warna dan rotasi ringan agar mudah dipindai secara visual.
-- **Ubah Tahap Cepat:** siklus status langsung dari kartu (`To Do` → `Doing` → `Done` → `To Do`) dengan pembaruan otomatis ke seluruh tampilan lain.
-- **Detail Tugas & Kolom Komentar:** klik judul tugas untuk membuka dialog detail, melihat deskripsi/tenggat, dan mengirim komentar diskusi tim.
-- **Tambah Tugas Baru:** modal pembuatan tugas dengan input judul, deskripsi, penanggung jawab (*assignee*), prioritas, estimasi jam, *deadline*, *suggested finish*, dan penanda *blocker*.
-
-### 3. Calendar — Kalender Desember 2026 Dual-Marker
-- Membedakan **Deadline** (biru, ikon bendera) dan **Suggested Finish** (kuning, ikon petir) pada satu kalender bulanan agar tim tidak baru selesai tepat di hari-H.
-- Status **Done** ditandai secara konsisten dengan indikator hijau dan ikon centang.
-- Klik tanggal mana pun untuk menampilkan daftar tugas *deadline* maupun *suggested finish* pada hari tersebut dan membuka detail tugas.
-- Tampilan kode tugas diadaptasi ringkas pada layar ponsel agar sel kalender tetap rapi dan terbaca.
-
-### 4. Sheets — Tabel Terstruktur 3 Mode
-- Toggle instan untuk mengelompokkan data tugas dalam tiga sudut pandang:
-  - **By Person** (berdasarkan anggota tim)
-  - **By Tasks** (daftar lengkap semua tugas)
-  - **By Division** (berdasarkan divisi `code`, `ui/ux`, `qa & docs`, `strategy`)
-- Perubahan status (*stage*) langsung dari tabel akan menyinkronkan seluruh tampilan (*Members*, *Tasks*, *Calendar*, dan *progress bar* bawah).
-
-### 5. Navigasi Persisten & Pengalaman Pengguna
-- **Project Switcher** pada header untuk berpindah antar proyek tim.
-- **Floating Progress Bar** di bagian bawah yang menampilkan rasio penyelesaian tugas tim secara *real-time*.
-- **Persistensi Lokal (`localStorage`):** setiap perubahan tugas, status, dan komentar tersimpan di browser (`gitugas_ikea_v3`).
-- **Tombol Reset Demo:** mengembalikan seluruh data ke kondisi awal untuk memudahkan demonstrasi berulang.
-- **Notifikasi Toast:** umpan balik singkat setelah aksi penting.
+1. **Memantau tim (tab *Members*):** Pengguna melihat kartu profil tiap anggota lengkap dengan persentase progres berbobot, titik status beban kerja/*blocker* (hijau/merah), dan jumlah komentar. Klik kartu membuka modal ringkasan tugas anggota tersebut.
+2. **Mengelola papan tugas (tab *Tasks*):** Pengguna meninjau *sticky notes* tugas, lalu menekan tombol transisi status (`To Do` → `Doing` → `Done`) untuk memperbarui tahap. Perubahan langsung tercermin pada *floating progress bar* dan seluruh tab lain.
+3. **Berdiskusi pada tugas:** Klik judul tugas membuka modal detail untuk membaca deskripsi, melihat jadwal, dan mengirim komentar baru. Penghitung komentar pada kartu tugas dan kartu anggota ikut bertambah secara otomatis.
+4. **Menambah tugas baru:** Pengguna menekan tombol tambah tugas di header atau papan, mengisi formulir (judul, deskripsi, penanggung jawab, prioritas, estimasi jam, *deadline*, *suggested finish*, dan status *blocker*), lalu menyimpan. Tugas langsung muncul di *Tasks*, *Calendar*, dan *Sheets*.
+5. **Mengevaluasi jadwal (tab *Calendar*):** Pengguna memilih tanggal pada kalender Desember 2026 untuk melihat daftar tugas *Deadline* (biru) maupun *Suggested Finish* (kuning), serta memastikan tugas yang sudah selesai bertanda *Done* (hijau).
+6. **Meninjau tabel terstruktur (tab *Sheets*):** Pengguna beralih di antara mode **By Person**, **By Tasks**, dan **By Division**, serta dapat mengubah status tugas langsung dari baris tabel.
+7. **Mengulang skenario demo:** Pengguna dapat menekan tombol **Reset** pada menu header untuk mengembalikan seluruh data proyek ke kondisi semula.
 
 ---
 
-## Kesesuaian dengan Kriteria Penilaian AXIS 2026
+## 6. Menjalankan Karya
 
-| Kriteria | Bobot | Implementasi pada giTugas |
-| --- | :---: | --- |
-| **Fungsionalitas & Implementasi** | **35%** | Seluruh alur utama berjalan fungsional (bukan prototipe statis): tambah tugas, ubah *stage* lintas halaman, komentar tugas, perpindahan proyek, sinkronisasi otomatis ke semua view, persistensi `localStorage`, dan *reset demo*. Kode modular dengan TypeScript ketat (`tsc --noEmit`). |
-| **Analisis & Perancangan** | **30%** | Dirancang spesifik untuk **Kategori C (Collaborative Digital Enterprise Platform)** dengan 4 perspektif komplementer (*Members*, *Tasks*, *Calendar*, *Sheets*) sehingga satu sumber data menjawab kebutuhan manajer tim, kontributor, dan evaluasi jadwal. |
-| **UI/UX & Responsivitas** | **20%** | Konsistensi tipografi (*Space Grotesk*, *Plus Jakarta Sans*, *JetBrains Mono*), palet kontras tinggi, tata letak responsif desktop–ponsel, dukungan navigasi keyboard (`button`, `role="tablist"`, `aria-selected`, `aria-current`, `<dialog>`, `Escape` untuk menutup menu, dan `focus-visible`). |
-| **Inovasi & Kelayakan Solusi** | **15%** | Menggabungkan estetika *playful sticky-note studio* dengan metrik praktis: *weighted progress %*, indikator beban/blocker pada avatar anggota, serta pembeda visual **Deadline vs Suggested Finish** di kalender. Mudah diperluas ke backend REST/GraphQL atau sinkronisasi waktu nyata. |
-
-### Checklist Standar Minimum Aplikasi Web
-- [x] Dapat diakses secara publik di Cloudflare Workers (`https://gitugas.aldebaran26adhitya.workers.dev`).
-- [x] Fitur utama berjalan fungsional di sisi klien dengan data contoh lengkap.
-- [x] Pengguna dapat menyelesaikan alur utama (melihat tim → menambah tugas → mengubah status → berdiskusi → memantau kalender & tabel).
-- [x] Navigasi ramah papan ketik dengan indikator fokus (`focus-visible`) yang jelas.
-- [x] Responsif pada layar desktop maupun smartphone.
-
----
-
-## Petunjuk Demonstrasi (Panduan Dewan Juri)
-
-1. **Buka halaman Members** (tampilan awal): amati persentase progres berbobot tiap anggota, titik status hijau/merah (*on track* / *needs attention*), serta jumlah komentar. Klik salah satu kartu anggota untuk membuka ringkasan tugasnya.
-2. **Pindah ke tab Tasks**: klik tombol transisi status pada salah satu kartu *sticky note* untuk memindahkan tahap (`To Do` → `Doing` → `Done`). Perhatikan perubahan pada *floating progress bar* di bawah layar.
-3. **Buka detail tugas & tambah komentar**: klik judul tugas, tambahkan komentar baru, lalu tutup dialog. Jumlah komentar pada kartu tugas dan kartu anggota akan ikut bertambah.
-4. **Tambah tugas baru**: klik tombol tambah tugas pada header/papan, isi form, lalu simpan. Tugas baru langsung muncul di *Tasks*, *Calendar*, dan *Sheets*.
-5. **Cek tab Calendar**: pilih tanggal yang memiliki penanda *Deadline* (biru) atau *Suggested Finish* (kuning), lalu verifikasi tugas yang sudah `Done` berubah menjadi hijau.
-6. **Cek tab Sheets**: coba ketiga mode tampilan (**By Person**, **By Tasks**, **By Division**) dan ubah status tugas langsung dari tabel.
-7. **Reset Demo**: gunakan tombol **Reset** pada menu header untuk mengembalikan data contoh ke kondisi semula.
-
----
-
-## Arsitektur Proyek & Teknologi
-
-```text
-gitugas/
-├── public/avatars/         # Aset gambar avatar anggota tim
-├── src/
-│   ├── components/
-│   │   └── AppShell.tsx    # Header persisten, navigasi tab, menu proyek, progress bar
-│   ├── pages/
-│   │   ├── MembersPage.tsx # Kartu anggota, weighted progress %, indikator blocker/overload
-│   │   ├── TaskBoardPage.tsx # Papan sticky notes & siklus status tugas
-│   │   ├── CalendarPage.tsx  # Kalender Desember 2026 (Deadline vs Suggested Finish)
-│   │   └── SheetsPage.tsx    # Tabel 3 mode (By Person / By Tasks / By Division)
-│   ├── data.ts             # Tipe TypeScript, metadata stage, & seed data proyek
-│   ├── App.tsx             # State utama, modal (<dialog>), persistensi localStorage
-│   ├── index.css           # Token warna, utilitas craft UI, & styling responsif
-│   └── main.tsx            # Entry point React
-├── index.html
-├── package.json
-├── tsconfig.json
-└── vite.config.ts          # Konfigurasi Vite dengan base './' (kompatibel di root & subpath)
-```
-
-**Tech Stack:**
-- **React 19** + **TypeScript 5.8**
-- **Vite 6** (build produksi cepat & optimasi aset)
-- **Tailwind CSS v4** (`@tailwindcss/vite`)
-- **Lucide React** (ikon antarmuka konsisten)
-- **LocalStorage API** (persistensi sisi klien tanpa backend)
-
----
-
-## Menjalankan Secara Lokal
-
-Prasyarat: **Node.js** (disarankan v20+ atau v22) dan **npm**.
+**Prasyarat:** Node.js **v20+** (disarankan v22) dan **npm**.
 
 ```bash
 git clone https://github.com/pabiantalvaro/gitugas.git
@@ -142,30 +75,71 @@ npm run dev
 
 Buka URL lokal yang ditampilkan terminal (biasanya `http://localhost:5173/`).
 
-Perintah lain yang tersedia:
+Perintah tambahan yang tersedia:
 
 ```bash
 npm run build     # Pemeriksaan TypeScript (tsc --noEmit) & build produksi ke dist/
 npm run preview   # Pratinjau hasil build produksi secara lokal
+cf deploy ./dist  # Deploy hasil build statis ke Cloudflare Workers
 ```
 
 ---
 
-## Deployment (Cloudflare Workers)
+## 7. Pengujian Fungsional
 
-Konfigurasi Vite menggunakan `base: './'` dan seluruh aset di `public/avatars/` dirujuk melalui `import.meta.env.BASE_URL`, sehingga hasil build (`dist/`) berjalan mulus baik di root domain maupun subpath:
+| Skenario | Hasil yang diharapkan | Hasil aktual | Status |
+| --- | --- | --- | --- |
+| Buka menu utama | Halaman tujuan tampil | Navigasi pill (**Members**, **Tasks**, **Calendar**, **Sheets**) berpindah halaman instan dan otomatis kembali ke posisi atas (*scroll to top*). | **Lulus** |
+| Coba fitur utama | Hasil sesuai tugas pengguna | Tambah tugas, ubah *stage* lintas tab, komentar tugas, perpindahan proyek, *progress bar*, *localStorage*, dan *Reset Demo* berjalan sinkron dan tersimpan. | **Lulus** |
+| Navigasi papan ketik | Fokus dapat diikuti | Seluruh tombol, tab (`role="tablist"`, `aria-selected`, `aria-current`), `<dialog>` modal, dan tombol `Escape` berfungsi dengan indikator `focus-visible` yang jelas. | **Lulus** |
+| Tampilan mobile | Antarmuka responsif | Grid kartu, papan *sticky notes*, chip kode tugas di kalender, dan tabel **Sheets** beradaptasi rapi pada layar desktop maupun smartphone. | **Lulus** |
 
-```bash
-npm run build
-cf deploy ./dist
-```
-Live URL: https://gitugas.aldebaran26adhitya.workers.dev
+*(Build produksi `tsc --noEmit && vite build` lulus dengan **0 error dan 0 warning**.)*
 
 ---
 
-## Rencana Pengembangan Selanjutnya
+## 8. Tautan Karya
 
-- Integrasi backend & autentikasi untuk kolaborasi *real-time* lintas perangkat.
-- Filter, pencarian cepat, dan pengurutan lanjutan pada papan tugas & tabel.
-- Dukungan *drag-and-drop* antar status serta navigasi lintas bulan pada kalender.
-- Ekspor laporan progres proyek ke CSV / PDF.
+- **Website yang sudah di-deploy:** https://gitugas.aldebaran26adhitya.workers.dev
+- **Repository source code:** https://github.com/pabiantalvaro/gitugas
+- **Video demo (maksimal 3 menit):** https://drive.google.com/file/d/1vfATfUazPy8ezIo9eOliP4QnQpgkfhf2/view?usp=sharing
+- **Dokumen ringkasan PDF (3 sampai 5 halaman):** [`Dokumen_Ringkasan_Karya_giTugas.pdf`](Dokumen_Ringkasan_Karya_giTugas.pdf) *(4 halaman, sumber: [`DOKUMEN_RINGKASAN_KARYA.md`](DOKUMEN_RINGKASAN_KARYA.md))*
+
+Pastikan seluruh tautan dapat diakses oleh dewan juri selama penjurian.
+
+---
+
+## 9. Akun Demonstrasi untuk Juri
+
+Aplikasi **giTugas** **tidak memerlukan login maupun registrasi**. Seluruh fitur utama dapat langsung digunakan secara penuh menggunakan data contoh (*seed data*) yang tersedia saat membuka tautan live demo. Gunakan tombol **Reset** pada menu header kapan saja untuk mengembalikan data ke kondisi awal.
+
+---
+
+## 10. Tim Pengembang
+
+| Nama | Peran | Status | Universitas |
+| --- | --- | --- | --- |
+| Fabian Alvaro Muhammad | UI/UX Researcher | Ketua Tim | Universitas Indonesia |
+| Aldebaran Rahman Adhitya | DevOps Engineer | Anggota 1 | Universitas Indonesia |
+| Muhammad Garuda Kusuma Putra | Backend Engineer | Anggota 2 | Universitas Indonesia |
+
+*(Tidak ada NIM, nomor telepon, maupun data identitas pribadi sensitif yang dicantumkan pada repositori publik ini.)*
+
+---
+
+## 11. Lisensi dan Atribusi
+
+- **Lisensi Karya:** Hak cipta © 2026 Tim STUROTECH — Universitas Indonesia. Dibuat untuk keperluan kompetisi **AXIS 2026 / GALAKSI 2026**.
+- **Library & Framework:**
+  - [React](https://react.dev/) (MIT License)
+  - [Vite](https://vite.dev/) (MIT License)
+  - [TypeScript](https://www.typescriptlang.org/) (Apache-2.0 License)
+  - [Tailwind CSS](https://tailwindcss.com/) (MIT License)
+  - [Lucide React](https://lucide.dev/) (ISC License)
+- **Tipografi:** [Space Grotesk](https://fonts.google.com/specimen/Space+Grotesk), [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans), dan [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono) melalui Google Fonts.
+- **Aset Visual:** Seluruh aset gambar avatar pada `public/avatars/` digunakan semata-mata sebagai ilustrasi prototipe/demonstrasi non-komersial dalam konteks kompetisi.
+
+---
+
+**AXIS 2026**  
+*Where Innovation Meets Web Technology.*
