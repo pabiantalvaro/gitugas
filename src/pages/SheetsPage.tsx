@@ -39,7 +39,7 @@ export function SheetsPage({
         <div
           role="tablist"
           aria-label="Group sheet view by"
-          className="craft-pill rounded-full p-1 inline-flex items-center gap-0.5"
+          className="craft-pill rounded-full p-1.5 inline-flex items-center gap-0.5"
         >
           {(
             [
@@ -72,13 +72,13 @@ export function SheetsPage({
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead className="bg-(--ikea-blue) text-white uppercase text-[11px] font-extrabold tracking-wider">
                 <tr>
-                  <th className="py-3 px-4 border-r border-white/20">Code</th>
-                  <th className="py-3 px-4 border-r border-white/20">Task</th>
-                  <th className="py-3 px-3 border-r border-white/20">Person</th>
-                  <th className="py-3 px-3 border-r border-white/20">Division</th>
-                  <th className="py-3 px-3 border-r border-white/20">Deadline</th>
-                  <th className="py-3 px-3 border-r border-white/20">Suggested</th>
-                  <th className="py-3 px-3">Stage</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-4 border-r border-white/20">Code</th>
+                  <th className="py-3 px-2 sm:px-4 border-r border-white/20">Task</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Person</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Division</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Deadline</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Suggested</th>
+                  <th className="py-3 px-2 sm:px-3">Stage</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--ikea-blue-dark)/20">
@@ -87,10 +87,10 @@ export function SheetsPage({
                     key={task.id}
                     className="hover:bg-(--bg-yellow-soft)/40 transition-colors"
                   >
-                    <td className="py-2.5 px-4 mono font-bold border-r border-(--ikea-blue-dark)/15 whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 px-2 sm:px-4 mono font-bold border-r border-(--ikea-blue-dark)/15 whitespace-nowrap">
                       {task.code}
                     </td>
-                    <td className="py-2.5 px-4 border-r border-(--ikea-blue-dark)/15">
+                    <td className="py-2.5 px-2 sm:px-4 border-r border-(--ikea-blue-dark)/15">
                       <button
                         type="button"
                         onClick={() => onSelectTask(task)}
@@ -98,20 +98,24 @@ export function SheetsPage({
                       >
                         {task.title}
                       </button>
+                      <p className="sm:hidden mono text-[11px] text-(--ink-muted) mt-0.5">
+                        {task.code} · {memberMap.get(task.assigneeId)?.name} · due{' '}
+                        {task.dueDateIso.slice(5)}
+                      </p>
                     </td>
-                    <td className="py-2.5 px-3 border-r border-(--ikea-blue-dark)/15 font-semibold whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 font-semibold whitespace-nowrap">
                       {memberMap.get(task.assigneeId)?.name}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-(--ikea-blue-dark)/15 text-(--ikea-blue) font-bold whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-(--ikea-blue) font-bold whitespace-nowrap">
                       {task.division}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-(--ikea-blue-dark)/15 mono whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 mono whitespace-nowrap">
                       {task.dueDateIso}
                     </td>
-                    <td className="py-2.5 px-3 border-r border-(--ikea-blue-dark)/15 mono text-amber-800 whitespace-nowrap">
+                    <td className="hidden sm:table-cell py-2.5 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 mono text-amber-800 whitespace-nowrap">
                       {task.suggestedFinishIso}
                     </td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-2.5 px-2 sm:px-3">
                       <select
                         value={task.stage}
                         onChange={(e) =>
@@ -138,18 +142,18 @@ export function SheetsPage({
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead className="bg-(--ikea-blue) text-white uppercase text-[11px] font-extrabold tracking-wider">
                 <tr>
-                  <th className="py-3 px-4 border-r border-white/20">Member</th>
-                  <th className="py-3 px-3 border-r border-white/20">Division</th>
-                  <th className="py-3 px-3 border-r border-white/20 text-right">
+                  <th className="py-3 px-2 sm:px-4 border-r border-white/20">Member</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Division</th>
+                  <th className="py-3 px-2 sm:px-3 border-r border-white/20 text-right">
                     Tasks
                   </th>
-                  <th className="py-3 px-3 border-r border-white/20 text-right">
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20 text-right">
                     Active Hours
                   </th>
-                  <th className="py-3 px-3 border-r border-white/20 text-right">
+                  <th className="py-3 px-2 sm:px-3 border-r border-white/20 text-right">
                     Completion
                   </th>
-                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-2 sm:px-4">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--ikea-blue-dark)/20">
@@ -171,22 +175,25 @@ export function SheetsPage({
                       key={m.id}
                       className="hover:bg-(--bg-yellow-soft)/40"
                     >
-                      <td className="py-3 px-4 font-extrabold border-r border-(--ikea-blue-dark)/15">
+                      <td className="py-3 px-2 sm:px-4 font-extrabold border-r border-(--ikea-blue-dark)/15">
                         {m.name}
+                        <p className="sm:hidden mono text-[11px] font-semibold text-(--ink-muted)">
+                          {m.division} · {activeHrs}/{m.capacityHours}h
+                        </p>
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-(--ikea-blue) font-bold">
+                      <td className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-(--ikea-blue) font-bold">
                         {m.division}
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
+                      <td className="py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
                         {done}/{list.length}
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-right mono">
+                      <td className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-right mono">
                         {activeHrs} / {m.capacityHours}h
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-extrabold">
+                      <td className="py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-extrabold">
                         {pct}%
                       </td>
-                      <td className="py-3 px-4">
+                      <td className="py-3 px-2 sm:px-4">
                         <span
                           className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold border border-(--ikea-blue-dark)"
                           style={{
@@ -220,17 +227,17 @@ export function SheetsPage({
             <table className="w-full text-left text-xs sm:text-sm border-collapse">
               <thead className="bg-(--ikea-blue) text-white uppercase text-[11px] font-extrabold tracking-wider">
                 <tr>
-                  <th className="py-3 px-4 border-r border-white/20">Division</th>
-                  <th className="py-3 px-3 border-r border-white/20 text-right">
+                  <th className="py-3 px-2 sm:px-4 border-r border-white/20">Division</th>
+                  <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20 text-right">
                     Members
                   </th>
-                  <th className="py-3 px-3 border-r border-white/20 text-right">
+                  <th className="py-3 px-2 sm:px-3 border-r border-white/20 text-right">
                     Tasks Done
                   </th>
-                  <th className="py-3 px-3 border-r border-white/20 text-right">
+                  <th className="py-3 px-2 sm:px-3 border-r border-white/20 text-right">
                     Open Blockers
                   </th>
-                  <th className="py-3 px-4 text-right">Progress</th>
+                  <th className="py-3 px-2 sm:px-4 text-right">Progress</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--ikea-blue-dark)/20">
@@ -250,25 +257,25 @@ export function SheetsPage({
                       key={div}
                       className="hover:bg-(--bg-yellow-soft)/40"
                     >
-                      <td className="py-3 px-4 font-extrabold uppercase tracking-wide text-(--ikea-blue) border-r border-(--ikea-blue-dark)/15">
+                      <td className="py-3 px-2 sm:px-4 font-extrabold uppercase tracking-wide text-(--ikea-blue) border-r border-(--ikea-blue-dark)/15">
                         {div}
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
+                      <td className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
                         {divMembers.length}
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
+                      <td className="py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
                         {done}/{divTasks.length}
                       </td>
-                      <td className="py-3 px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
+                      <td className="py-3 px-2 sm:px-3 border-r border-(--ikea-blue-dark)/15 text-right mono font-bold">
                         {blockers > 0 ? (
                           <span className="text-(--status-red)">{blockers}</span>
                         ) : (
                           '0'
                         )}
                       </td>
-                      <td className="py-3 px-4 text-right">
+                      <td className="py-3 px-2 sm:px-4 text-right">
                         <div className="inline-flex items-center gap-2">
-                          <div className="w-24 h-2.5 rounded-full bg-white border border-(--ikea-blue-dark) overflow-hidden">
+                          <div className="w-10 sm:w-24 h-2.5 rounded-full bg-white border border-(--ikea-blue-dark) overflow-hidden">
                             <div
                               className="h-full bg-(--ikea-blue)"
                               style={{ width: `${pct}%` }}

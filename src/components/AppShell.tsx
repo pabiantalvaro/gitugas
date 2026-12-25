@@ -63,21 +63,21 @@ export function AppShell({
   return (
     <div className="min-h-screen flex flex-col pb-28">
       {/* Persistent Top Bar matching wireframes */}
-      <header className="sticky top-0 z-30 px-4 sm:px-6 pt-4 pb-3 bg-(--bg-yellow)/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 px-4 sm:px-6 pt-4 pb-3 app-header">
         <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-3">
           {/* Left: giTugas wordmark + pill nav switcher */}
-          <div className="flex flex-wrap items-center gap-3 sm:gap-5">
+          <div className="contents sm:flex sm:flex-wrap sm:items-center sm:gap-5">
             <button
               type="button"
               onClick={() => onNavigate('members')}
-              className="font-display text-2xl font-extrabold tracking-tight text-(--ink) hover:scale-[1.03] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ikea-blue-dark) rounded-lg"
+              className="order-1 font-display text-2xl font-extrabold tracking-tight text-(--ink) hover:scale-[1.03] transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ikea-blue-dark) rounded-lg"
             >
               gi<span className="text-(--ikea-blue)">Tugas</span>
             </button>
 
             <nav
               aria-label="Primary navigation"
-              className="craft-pill rounded-full p-1 inline-flex items-center gap-0.5"
+              className="order-3 w-full justify-between sm:w-auto craft-pill rounded-full p-1.5 inline-flex items-center gap-0.5"
             >
               {NAV_TABS.map((tab) => {
                 const active = currentPage === tab.id;
@@ -101,8 +101,8 @@ export function AppShell({
           </div>
 
           {/* Right: Projects dropdown + Profile/Action circle button */}
-          <div className="flex items-center gap-2.5">
-            <div className="flex items-center gap-2">
+          <div className="order-2 ml-auto flex items-center gap-2.5 min-w-0">
+            <div className="flex items-center gap-2 min-w-0">
               <label
                 htmlFor="team-project-select"
                 className="hidden sm:inline text-xs font-extrabold uppercase tracking-wider text-(--ikea-blue-dark)"
@@ -114,7 +114,7 @@ export function AppShell({
                   id="team-project-select"
                   value={activeProjectId}
                   onChange={(e) => onSelectProject(e.target.value)}
-                  className="appearance-none craft-pill rounded-full pl-3.5 pr-8 py-2 min-h-10 text-xs sm:text-sm font-bold text-(--ink) cursor-pointer focus-visible:outline-2 focus-visible:outline-(--ikea-blue-dark)"
+                  className="max-w-44 sm:max-w-none truncate appearance-none craft-pill rounded-full pl-3.5 pr-8 py-2 min-h-10 text-xs sm:text-sm font-bold text-(--ink) cursor-pointer focus-visible:outline-2 focus-visible:outline-(--ikea-blue-dark)"
                 >
                   {projects.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -180,9 +180,10 @@ export function AppShell({
       </main>
 
       {/* Persistent Floating Bottom Progress Bar with Lightning Bolt Marker */}
+      <div className="progress-fade" aria-hidden="true" />
       <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-30 w-[min(640px,calc(100vw-2rem))]">
         <div
-          className="craft-pill rounded-full px-4 sm:px-5 py-2.5 flex items-center gap-3.5"
+          className="craft-pill rounded-full px-4 sm:px-5 py-2 flex items-center gap-3.5"
           role="region"
           aria-label="Overall project progress"
         >
@@ -205,8 +206,9 @@ export function AppShell({
             </div>
           </div>
 
-          <span className="hidden sm:inline mono text-xs font-bold text-(--ink-muted) shrink-0">
-            {doneCount}/{totalCount} done
+          <span className="mono text-xs font-bold text-(--ink-muted) shrink-0">
+            {doneCount}/{totalCount}
+            <span className="hidden sm:inline"> done</span>
           </span>
         </div>
       </div>

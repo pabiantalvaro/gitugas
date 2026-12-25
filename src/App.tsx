@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare, Send, X } from 'lucide-react';
 import { AppShell, type PageRoute } from './components/AppShell';
 import {
@@ -16,7 +16,7 @@ import { MembersPage } from './pages/MembersPage';
 import { SheetsPage } from './pages/SheetsPage';
 import { TaskBoardPage } from './pages/TaskBoardPage';
 
-const STORAGE_KEY = 'gitugas_ikea_v2';
+const STORAGE_KEY = 'gitugas_ikea_v3';
 
 const NOTE_COLORS = ['#FFFDF2', '#DBEAFE', '#DCFCE7', '#FEF9C3', '#FEE2E2'];
 const PIN_COLORS = ['#DC2626', '#0058AB', '#16A34A', '#F59E0B'];
@@ -67,6 +67,11 @@ export function App() {
     suggestedFinishIso: '2026-12-23',
     isBlocker: false,
   });
+
+  // Each tab starts at the top instead of inheriting the last scroll offset.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
 
   useEffect(() => {
     try {

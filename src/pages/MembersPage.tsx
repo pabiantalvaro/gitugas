@@ -10,78 +10,92 @@ interface MembersPageProps {
 function PortraitAvatar({ member }: { member: Member }) {
   return (
     <svg
-      viewBox="0 0 110 124"
-      className="w-28 h-32 shrink-0 select-none"
+      viewBox="0 0 120 140"
+      className="w-36 h-40 sm:w-40 sm:h-44 shrink-0 select-none block"
       aria-hidden="true"
     >
       {/* Shoulders / Shirt */}
       <path
-        d="M12 124 C14 90, 34 78, 55 78 C76 78, 96 90, 98 124 Z"
+        d="M8 140 C10 98, 34 86, 60 86 C86 86, 110 98, 112 140 Z"
         fill={member.shirtColor}
-        stroke="#003366"
+        stroke="#002B5C"
         strokeWidth="3.5"
         strokeLinejoin="round"
       />
-      {/* Collar detail */}
       <path
-        d="M42 80 L55 96 L68 80"
+        d="M44 88 L60 106 L76 88"
         fill="none"
-        stroke="#003366"
+        stroke="#002B5C"
         strokeWidth="3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
       {/* Neck */}
       <rect
-        x="45"
-        y="62"
-        width="20"
-        height="22"
-        rx="8"
+        x="48"
+        y="68"
+        width="24"
+        height="24"
+        rx="9"
         fill={member.skinColor}
-        stroke="#003366"
+        stroke="#002B5C"
         strokeWidth="3"
       />
       {/* Head */}
       <ellipse
-        cx="55"
-        cy="46"
-        rx="26"
-        ry="28"
+        cx="60"
+        cy="50"
+        rx="29"
+        ry="31"
         fill={member.skinColor}
-        stroke="#003366"
+        stroke="#002B5C"
         strokeWidth="3.5"
       />
       {/* Hair */}
       <path
-        d="M28 42 C28 18, 42 12, 56 12 C72 12, 83 22, 82 40 C74 30, 62 28, 50 32 C40 35, 34 38, 28 42 Z"
+        d="M30 45 C30 18, 46 12, 62 12 C79 12, 91 24, 90 43 C81 32, 68 30, 54 34 C43 37, 36 40, 30 45 Z"
         fill={member.hairColor}
-        stroke="#003366"
+        stroke="#002B5C"
         strokeWidth="3"
         strokeLinejoin="round"
       />
       {/* Eyes */}
-      <circle cx="45" cy="48" r="3" fill="#003366" />
-      <circle cx="65" cy="48" r="3" fill="#003366" />
-      {/* Optional Glasses */}
+      <circle cx="49" cy="52" r="3.2" fill="#002B5C" />
+      <circle cx="71" cy="52" r="3.2" fill="#002B5C" />
       {member.hasGlasses && (
-        <g fill="none" stroke="#003366" strokeWidth="2.8">
-          <rect x="35" y="40" width="17" height="14" rx="4" />
-          <rect x="58" y="40" width="17" height="14" rx="4" />
-          <line x1="52" y1="47" x2="58" y2="47" />
+        <g fill="none" stroke="#002B5C" strokeWidth="3">
+          <rect x="38" y="43" width="19" height="15" rx="4" />
+          <rect x="63" y="43" width="19" height="15" rx="4" />
+          <line x1="57" y1="50" x2="63" y2="50" />
         </g>
       )}
       {/* Smile */}
       <path
-        d="M47 59 Q55 65 63 59"
+        d="M51 64 Q60 71 69 64"
         fill="none"
-        stroke="#003366"
-        strokeWidth="2.8"
+        stroke="#002B5C"
+        strokeWidth="3"
         strokeLinecap="round"
       />
     </svg>
   );
 }
+
+const CARD_COLORS = [
+  '#0F62FE', // electric blue
+  '#E11D48', // bold coral red
+  '#059669', // emerald green
+  '#4338CA', // deep indigo
+  '#EA580C', // vibrant orange
+];
+
+const DEFAULT_AVATARS = [
+  '/avatars/thor.png',
+  '/avatars/sue-storm.png',
+  '/avatars/shang-chi.png',
+  '/avatars/dr-doom.png',
+  '/avatars/gambit.png',
+];
 
 export function MembersPage({
   members,
@@ -89,14 +103,20 @@ export function MembersPage({
   onSelectMember,
 }: MembersPageProps) {
   return (
-    <section aria-label="Team members overview" className="pt-4 sm:pt-6">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-7 gap-y-10">
-        {members.map((member) => {
+    <section aria-label="Team members overview" className="pt-14 sm:pt-16 pb-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-24">
+        {members.map((member, idx) => {
+          const cardColor = CARD_COLORS[idx % CARD_COLORS.length]!;
           const memberTasks = tasks.filter((t) => t.assigneeId === member.id);
           const doneCount = memberTasks.filter((t) => t.stage === 'DONE').length;
           const totalCount = memberTasks.length;
+          const weightedScore = memberTasks.reduce((sum, t) => {
+            if (t.stage === 'DONE') return sum + 1;
+            if (t.stage === 'IN_PROGRESS') return sum + 0.45;
+            return sum;
+          }, 0);
           const pct =
-            totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
+            totalCount > 0 ? Math.round((weightedScore / totalCount) * 100) : 0;
 
           const activeHours = memberTasks
             .filter((t) => t.stage !== 'DONE')
@@ -117,36 +137,59 @@ export function MembersPage({
               <button
                 type="button"
                 onClick={() => onSelectMember(member)}
-                className="relative craft-card craft-card-interactive rounded-2xl p-5 pt-4 text-left flex items-end justify-between gap-2 min-h-[168px] overflow-visible focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ikea-blue-dark)"
-                style={{ backgroundColor: member.bgTint }}
+                className="group relative w-full h-[140px] rounded-2xl border-[2.5px] border-(--ikea-blue-dark) shadow-[4px_4px_0_#003366] text-left flex items-end justify-between overflow-visible transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#003366] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ikea-blue-dark)"
+                style={{ backgroundColor: cardColor }}
               >
-                {/* Left Column: Huge bold % + name & division */}
-                <div className="flex flex-col justify-between h-full gap-4 z-10 min-w-0">
-                  <div className="font-display text-5xl sm:text-[54px] font-extrabold leading-none tracking-tight text-(--ikea-blue-dark) mono -mt-7 drop-shadow-[2px_2px_0_#FFDA1A]">
-                    {pct}%
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-display text-xl font-bold leading-tight text-(--ink) truncate">
-                      {member.name}
-                    </p>
-                    <p className="text-sm font-bold text-(--ikea-blue)">
-                      {member.division}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Right Column: Handmade SVG portrait bust */}
-                <div className="relative -mb-5 -mr-1 -mt-8 pointer-events-none">
-                  <PortraitAvatar member={member} />
-                </div>
-
-                {/* Bottom-right Status Dot (Green = On Track, Red = Overloaded/Blocker) */}
+                {/* Huge outlined white % behind the portrait (z-0) */}
                 <span
-                  className="absolute -bottom-3 -right-2 h-8 w-8 rounded-full border-[2.5px] border-(--ikea-blue-dark) shadow-[2px_2px_0_#003366]"
+                  className="pointer-events-none select-none absolute -top-11 left-3 z-0 font-display text-[60px] sm:text-[68px] font-extrabold leading-none tracking-tight mono text-white"
                   style={{
-                    backgroundColor: isOverloaded
-                      ? 'var(--status-red)'
-                      : 'var(--status-green)',
+                    WebkitTextStroke: '3.5px #000000',
+                    paintOrder: 'stroke fill',
+                  }}
+                >
+                  {pct}%
+                </span>
+
+                {/* Bottom-left: crisp white name + label in front (z-20) with card-colored outer stroke */}
+                <div className="relative z-20 p-4 sm:p-5 min-w-0 max-w-[75%]">
+                  <p
+                    className="mono text-xl sm:text-2xl font-bold leading-tight text-white truncate"
+                    style={{
+                      WebkitTextStroke: `4px ${cardColor}`,
+                      paintOrder: 'stroke fill',
+                    }}
+                  >
+                    {member.name}
+                  </p>
+                  <p
+                    className="mono text-xs sm:text-sm font-bold text-white/95 capitalize mt-0.5 truncate"
+                    style={{
+                      WebkitTextStroke: `3px ${cardColor}`,
+                      paintOrder: 'stroke fill',
+                    }}
+                  >
+                    {member.division}
+                  </p>
+                </div>
+
+                {/* Right: cutout portrait breaking higher above top edge */}
+                <div className="pointer-events-none absolute bottom-0 right-0 z-10 flex items-end justify-end overflow-visible">
+                  <img
+                    src={DEFAULT_AVATARS[idx % DEFAULT_AVATARS.length]}
+                    alt={member.name}
+                    className="h-[214px] w-auto object-contain object-bottom select-none transition-transform duration-200 group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                {/* Bottom-right glowing status dot */}
+                <span
+                  className="absolute -bottom-3 -right-3 z-30 h-7 w-7 rounded-full border-[2.5px] border-(--ikea-blue-dark)"
+                  style={{
+                    backgroundColor: isOverloaded ? '#FF3B30' : '#39FF4E',
+                    boxShadow: isOverloaded
+                      ? '2px 2px 0 #003366, 0 0 16px rgba(255, 59, 48, 0.7)'
+                      : '2px 2px 0 #003366, 0 0 16px rgba(57, 255, 78, 0.7)',
                   }}
                   title={
                     isOverloaded
@@ -159,8 +202,8 @@ export function MembersPage({
                 />
               </button>
 
-              {/* Below-card comment counter (matching sketch!) */}
-              <div className="mt-3 px-1 flex items-center gap-1.5 text-xs font-bold text-(--ikea-blue-dark)">
+              {/* Below-card comment counter */}
+              <div className="mt-4 px-1 flex items-center gap-1.5 text-xs font-bold text-(--ikea-blue-dark)">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 <span className="mono">
                   {commentCount} {commentCount === 1 ? 'comment' : 'comments'}

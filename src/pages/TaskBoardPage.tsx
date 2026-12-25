@@ -1,4 +1,4 @@
-import { ArrowRight, MessageSquare, Plus } from 'lucide-react';
+import { ArrowRight, MessageSquare, Plus, RotateCcw } from 'lucide-react';
 import { STAGE_META, type Member, type Task, type TaskStage } from '../data';
 
 interface TaskBoardPageProps {
@@ -104,10 +104,18 @@ export function TaskBoardPage({
                     type="button"
                     onClick={() => onCycleStage(task.id, NEXT_STAGE[task.stage])}
                     title={`Move to ${STAGE_META[NEXT_STAGE[task.stage]].label}`}
-                    className="inline-flex items-center gap-1 min-h-8 px-2.5 rounded-lg bg-(--ikea-blue) hover:bg-(--ikea-blue-hover) text-white text-[11px] font-bold border-2 border-(--ikea-blue-dark) shadow-[2px_2px_0_#003366] active:translate-y-0.5"
+                    className={`inline-flex items-center gap-1 min-h-8 px-2.5 rounded-lg text-[11px] font-bold border-2 border-(--ikea-blue-dark) shadow-[2px_2px_0_#003366] active:translate-y-0.5 ${
+                      isDone
+                        ? 'bg-white hover:bg-(--ikea-blue-soft) text-(--ikea-blue-dark)'
+                        : 'bg-(--ikea-blue) hover:bg-(--ikea-blue-hover) text-white'
+                    }`}
                   >
-                    <span>Next</span>
-                    <ArrowRight className="h-3 w-3" />
+                    <span>{isDone ? 'Reopen' : 'Next'}</span>
+                    {isDone ? (
+                      <RotateCcw className="h-3 w-3" />
+                    ) : (
+                      <ArrowRight className="h-3 w-3" />
+                    )}
                   </button>
                 </div>
               </div>
@@ -116,7 +124,7 @@ export function TaskBoardPage({
         })}
 
         {/* Playful Starburst Sticker CTA (+ New Task!) matching Sketch 2 */}
-        <div className="flex items-center justify-center min-h-[190px]">
+        <div className="flex items-center justify-center min-h-[190px] sm:max-lg:[&:nth-child(2n+1)]:col-span-2 lg:[&:nth-child(3n+1)]:col-span-3">
           <button
             type="button"
             onClick={onOpenNewTask}
