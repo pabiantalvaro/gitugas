@@ -5,7 +5,7 @@
 
 - **Tema Resmi:** *"Empowering Organizations & Digital Enterprises through Innovative and User-Centered Web Interfaces"*
 - **Kategori Studi Kasus:** **Kategori C — Collaborative Digital Enterprise Platform**
-- **Live Demo (GitHub Pages):** https://pabiantalvaro.github.io/gitugas/
+- **Live Demo (Cloudflare Workers):** https://gitugas.aldebaran26adhitya.workers.dev
 - **Repositori:** https://github.com/pabiantalvaro/gitugas
 
 ---
@@ -67,7 +67,7 @@ Dalam proyek tim lintas divisi (*code*, *ui/ux*, *qa & docs*, *strategy*), tim s
 | **Inovasi & Kelayakan Solusi** | **15%** | Menggabungkan estetika *playful sticky-note studio* dengan metrik praktis: *weighted progress %*, indikator beban/blocker pada avatar anggota, serta pembeda visual **Deadline vs Suggested Finish** di kalender. Mudah diperluas ke backend REST/GraphQL atau sinkronisasi waktu nyata. |
 
 ### Checklist Standar Minimum Aplikasi Web
-- [x] Dapat dipublikasikan dan diakses melalui URL publik GitHub Pages.
+- [x] Dapat diakses secara publik di Cloudflare Workers (`https://gitugas.aldebaran26adhitya.workers.dev`).
 - [x] Fitur utama berjalan fungsional di sisi klien dengan data contoh lengkap.
 - [x] Pengguna dapat menyelesaikan alur utama (melihat tim → menambah tugas → mengubah status → berdiskusi → memantau kalender & tabel).
 - [x] Navigasi ramah papan ketik dengan indikator fokus (`focus-visible`) yang jelas.
@@ -109,7 +109,7 @@ gitugas/
 ├── index.html
 ├── package.json
 ├── tsconfig.json
-└── vite.config.ts          # Konfigurasi Vite dengan base '/gitugas/'
+└── vite.config.ts          # Konfigurasi Vite dengan base './' (kompatibel di root & subpath)
 ```
 
 **Tech Stack:**
@@ -132,7 +132,7 @@ npm install
 npm run dev
 ```
 
-Buka URL lokal yang ditampilkan terminal (biasanya `http://localhost:5173/gitugas/`).
+Buka URL lokal yang ditampilkan terminal (biasanya `http://localhost:5173/`).
 
 Perintah lain yang tersedia:
 
@@ -143,16 +143,19 @@ npm run preview   # Pratinjau hasil build produksi secara lokal
 
 ---
 
-## Deployment ke GitHub Pages
+## Deployment (Cloudflare Workers & GitHub Pages)
 
-Repositori ini sudah dikonfigurasi untuk deployment otomatis ke GitHub Pages melalui [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml):
-- `vite.config.ts` menggunakan `base: '/gitugas/'` agar seluruh bundle JS/CSS termuat benar di subpath GitHub Pages.
-- Seluruh aset gambar di `public/avatars/` dirujuk menggunakan `import.meta.env.BASE_URL` agar tidak mengalami *404*.
+Konfigurasi Vite menggunakan `base: './'` dan seluruh aset di `public/avatars/` dirujuk melalui `import.meta.env.BASE_URL`, sehingga hasil build (`dist/`) berjalan mulus baik di root domain maupun subpath:
 
-**Aktivasi pertama kali di GitHub:**
-1. Buka **Settings → Pages** pada repositori GitHub.
-2. Pada bagian **Build and deployment → Source**, pilih **GitHub Actions**.
-3. Setiap push ke branch `main` akan otomatis membangun aplikasi dan memublikasikannya ke `https://pabiantalvaro.github.io/gitugas/`.
+### Cloudflare Workers (Aktif)
+```bash
+npm run build
+cf deploy ./dist
+```
+Live URL: https://gitugas.aldebaran26adhitya.workers.dev
+
+### GitHub Pages (Alternatif via GitHub Actions)
+Repositori ini juga menyertakan workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Pemilik repositori cukup membuka **Settings → Pages → Build and deployment → Source** dan memilih **GitHub Actions**.
 
 ---
 
