@@ -103,7 +103,7 @@ cf deploy ./dist  # Deploy hasil build statis ke Cloudflare Workers
 - **Website yang sudah di-deploy:** https://gitugas.aldebaran26adhitya.workers.dev
 - **Repository source code:** https://github.com/pabiantalvaro/gitugas
 - **Video demo (maksimal 3 menit):** https://drive.google.com/file/d/1vfATfUazPy8ezIo9eOliP4QnQpgkfhf2/view?usp=sharing
-- **Dokumen ringkasan PDF (3 sampai 5 halaman):** [`Dokumen_Ringkasan_Karya_giTugas.pdf`](Dokumen_Ringkasan_Karya_giTugas.pdf) *(4 halaman, sumber: [`DOKUMEN_RINGKASAN_KARYA.md`](DOKUMEN_RINGKASAN_KARYA.md))*
+- **Dokumen ringkasan PDF (3 sampai 5 halaman):** https://drive.google.com/file/d/1jo_HuyDZtSUrVUICXooXxfwFatnTnukC/view?usp=sharing
 
 Pastikan seluruh tautan dapat diakses oleh dewan juri selama penjurian.
 
