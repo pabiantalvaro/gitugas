@@ -16,7 +16,7 @@ import { MembersPage } from './pages/MembersPage';
 import { SheetsPage } from './pages/SheetsPage';
 import { TaskBoardPage } from './pages/TaskBoardPage';
 
-const STORAGE_KEY = 'gitugas_ikea_v2';
+const STORAGE_KEY = 'gitugas_ikea_v3';
 
 const NOTE_COLORS = ['#FFFDF2', '#DBEAFE', '#DCFCE7', '#FEF9C3', '#FEE2E2'];
 const PIN_COLORS = ['#DC2626', '#0058AB', '#16A34A', '#F59E0B'];

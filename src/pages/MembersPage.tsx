@@ -89,6 +89,14 @@ const CARD_COLORS = [
   '#EA580C', // vibrant orange
 ];
 
+const DEFAULT_AVATARS = [
+  '/avatars/thor.png',
+  '/avatars/sue-storm.png',
+  '/avatars/shang-chi.png',
+  '/avatars/dr-doom.png',
+  '/avatars/gambit.png',
+];
+
 export function MembersPage({
   members,
   tasks,
@@ -98,6 +106,7 @@ export function MembersPage({
     <section aria-label="Team members overview" className="pt-14 sm:pt-16 pb-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-24">
         {members.map((member, idx) => {
+          const cardColor = CARD_COLORS[idx % CARD_COLORS.length]!;
           const memberTasks = tasks.filter((t) => t.assigneeId === member.id);
           const doneCount = memberTasks.filter((t) => t.stage === 'DONE').length;
           const totalCount = memberTasks.length;
@@ -129,11 +138,11 @@ export function MembersPage({
                 type="button"
                 onClick={() => onSelectMember(member)}
                 className="group relative w-full h-[140px] rounded-2xl border-[2.5px] border-(--ikea-blue-dark) shadow-[4px_4px_0_#003366] text-left flex items-end justify-between overflow-visible transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#003366] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ikea-blue-dark)"
-                style={{ backgroundColor: CARD_COLORS[idx % CARD_COLORS.length] }}
+                style={{ backgroundColor: cardColor }}
               >
-                {/* Huge outlined white % breaking out top-left */}
+                {/* Huge outlined white % behind the portrait (z-0) */}
                 <span
-                  className="pointer-events-none select-none absolute -top-11 left-3 z-20 font-display text-[60px] sm:text-[68px] font-extrabold leading-none tracking-tight mono text-white"
+                  className="pointer-events-none select-none absolute -top-11 left-3 z-0 font-display text-[60px] sm:text-[68px] font-extrabold leading-none tracking-tight mono text-white"
                   style={{
                     WebkitTextStroke: '3.5px #000000',
                     paintOrder: 'stroke fill',
@@ -142,12 +151,24 @@ export function MembersPage({
                   {pct}%
                 </span>
 
-                {/* Bottom-left: crisp white name + soft label */}
-                <div className="relative z-10 p-4 sm:p-5 min-w-0 max-w-[58%]">
-                  <p className="mono text-xl sm:text-2xl font-bold leading-tight text-white truncate">
+                {/* Bottom-left: crisp white name + label in front (z-20) with card-colored outer stroke */}
+                <div className="relative z-20 p-4 sm:p-5 min-w-0 max-w-[75%]">
+                  <p
+                    className="mono text-xl sm:text-2xl font-bold leading-tight text-white truncate"
+                    style={{
+                      WebkitTextStroke: `4px ${cardColor}`,
+                      paintOrder: 'stroke fill',
+                    }}
+                  >
                     {member.name}
                   </p>
-                  <p className="mono text-xs sm:text-sm font-medium text-white/80 capitalize mt-0.5 truncate">
+                  <p
+                    className="mono text-xs sm:text-sm font-bold text-white/95 capitalize mt-0.5 truncate"
+                    style={{
+                      WebkitTextStroke: `3px ${cardColor}`,
+                      paintOrder: 'stroke fill',
+                    }}
+                  >
                     {member.division}
                   </p>
                 </div>
@@ -155,9 +176,9 @@ export function MembersPage({
                 {/* Right: cutout portrait breaking higher above top edge */}
                 <div className="pointer-events-none absolute bottom-0 right-0 z-10 flex items-end justify-end overflow-visible">
                   <img
-                    src={member.avatarUrl ?? '/avatars/sue-storm.png'}
+                    src={DEFAULT_AVATARS[idx % DEFAULT_AVATARS.length]}
                     alt={member.name}
-                    className="h-[214px] w-auto max-w-[195px] object-contain object-bottom select-none transition-transform duration-200 group-hover:scale-[1.03]"
+                    className="h-[214px] w-auto object-contain object-bottom select-none transition-transform duration-200 group-hover:scale-[1.03]"
                   />
                 </div>
 

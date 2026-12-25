@@ -104,7 +104,7 @@ export const SEED_PROJECTS: TeamProject[] = [
       },
       {
         id: 'm-salsa',
-        name: 'salsa',
+        name: 'Victor',
         division: 'qa & docs',
         roleLabel: 'QA & PDF Lead',
         capacityHours: 14,
@@ -116,7 +116,7 @@ export const SEED_PROJECTS: TeamProject[] = [
       },
       {
         id: 'm-dimas',
-        name: 'dimas',
+        name: 'Bian',
         division: 'strategy',
         roleLabel: 'Pitch & Demo',
         capacityHours: 12,
