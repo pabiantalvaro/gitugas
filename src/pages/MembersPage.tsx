@@ -89,12 +89,14 @@ const CARD_COLORS = [
   '#EA580C', // vibrant orange
 ];
 
+const BASE_URL = import.meta.env.BASE_URL;
+
 const DEFAULT_AVATARS = [
-  '/avatars/thor.png',
-  '/avatars/sue-storm.png',
-  '/avatars/shang-chi.png',
-  '/avatars/dr-doom.png',
-  '/avatars/gambit.png',
+  `${BASE_URL}avatars/thor.png`,
+  `${BASE_URL}avatars/sue-storm.png`,
+  `${BASE_URL}avatars/shang-chi.png`,
+  `${BASE_URL}avatars/dr-doom.png`,
+  `${BASE_URL}avatars/gambit.png`,
 ];
 
 export function MembersPage({

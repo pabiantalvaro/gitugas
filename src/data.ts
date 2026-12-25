@@ -89,7 +89,7 @@ export const SEED_PROJECTS: TeamProject[] = [
         hairColor: '#3B2314',
         skinColor: '#EBB990',
         bgTint: '#FEF9C3',
-        avatarUrl: '/avatars/sue-storm.png',
+        avatarUrl: `${import.meta.env.BASE_URL}avatars/sue-storm.png`,
       },
       {
         id: 'm-garuda',
