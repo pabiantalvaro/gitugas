@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { Pencil, Plus, Trash2 } from 'lucide-react';
+import { BTN_ICON, BTN_PRIMARY } from '../components/ui';
 import {
   DIVISIONS,
   STAGE_META,
@@ -14,6 +16,12 @@ interface SheetsPageProps {
   members: Member[];
   onSelectTask: (task: Task) => void;
   onChangeStage: (taskId: string, stage: TaskStage) => void;
+  onAddTask: () => void;
+  onEditTask: (taskId: string) => void;
+  onDeleteTask: (taskId: string) => void;
+  onAddMember: () => void;
+  onEditMember: (memberId: string) => void;
+  onDeleteMember: (memberId: string) => void;
 }
 
 export function SheetsPage({
@@ -21,6 +29,12 @@ export function SheetsPage({
   members,
   onSelectTask,
   onChangeStage,
+  onAddTask,
+  onEditTask,
+  onDeleteTask,
+  onAddMember,
+  onEditMember,
+  onDeleteMember,
 }: SheetsPageProps) {
   const [mode, setMode] = useState<SheetMode>('tasks');
   const memberMap = useMemo(
@@ -79,6 +93,7 @@ export function SheetsPage({
                   <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Deadline</th>
                   <th className="hidden sm:table-cell py-3 px-2 sm:px-3 border-r border-white/20">Suggested</th>
                   <th className="py-3 px-2 sm:px-3">Stage</th>
+                  <th className="py-3 px-2 sm:px-3">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--ikea-blue-dark)/20">
@@ -132,6 +147,26 @@ export function SheetsPage({
                         <option value="DONE">Done</option>
                       </select>
                     </td>
+                    <td className="py-2.5 px-2 sm:px-3">
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${task.code}`}
+                          onClick={() => onEditTask(task.id)}
+                          className={BTN_ICON}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${task.code}`}
+                          onClick={() => onDeleteTask(task.id)}
+                          className={BTN_ICON}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-(--status-red)" />
+                        </button>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -154,6 +189,7 @@ export function SheetsPage({
                     Completion
                   </th>
                   <th className="py-3 px-2 sm:px-4">Status</th>
+                  <th className="py-3 px-2 sm:px-3">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-(--ikea-blue-dark)/20">
@@ -215,6 +251,26 @@ export function SheetsPage({
                           />
                           {overload ? 'Overload / Blocker' : 'On Track'}
                         </span>
+                      </td>
+                      <td className="py-3 px-2 sm:px-3">
+                      <div className="flex gap-1">
+                        <button
+                          type="button"
+                          aria-label={`Edit ${m.name}`}
+                          onClick={() => onEditMember(m.id)}
+                          className={BTN_ICON}
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Delete ${m.name}`}
+                          onClick={() => onDeleteMember(m.id)}
+                          className={BTN_ICON}
+                        >
+                          <Trash2 className="h-3.5 w-3.5 text-(--status-red)" />
+                        </button>
+                      </div>
                       </td>
                     </tr>
                   );
@@ -294,6 +350,19 @@ export function SheetsPage({
           )}
         </div>
       </div>
+
+      {mode !== 'division' && (
+        <div className="flex justify-end text-xs">
+          <button
+            type="button"
+            onClick={mode === 'tasks' ? onAddTask : onAddMember}
+            className={BTN_PRIMARY}
+          >
+            <Plus className="h-4 w-4" />
+            {mode === 'tasks' ? 'Add Task' : 'Add Member'}
+          </button>
+        </div>
+      )}
     </section>
   );
 }

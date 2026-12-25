@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { Member, Priority, Task } from '../data';
+import { addDays, todayIso } from '../date';
 import type { TaskInput } from '../store';
 import { Modal } from './Modal';
 import { BTN, BTN_PRIMARY, FIELD } from './ui';
@@ -8,6 +9,8 @@ interface TaskFormDialogProps {
   members: Member[];
   /** Present when editing an existing task. */
   task?: Task;
+  /** Deadline to prefill on a new task. */
+  defaultDueIso?: string;
   onSubmit: (input: TaskInput) => void;
   onClose: () => void;
 }
@@ -15,6 +18,7 @@ interface TaskFormDialogProps {
 export function TaskFormDialog({
   members,
   task,
+  defaultDueIso = addDays(todayIso(), 2),
   onSubmit,
   onClose,
 }: TaskFormDialogProps) {
@@ -36,8 +40,8 @@ export function TaskFormDialog({
           assigneeId: members[0]?.id ?? '',
           priority: 'MEDIUM',
           hours: 4,
-          dueDateIso: '2026-12-25',
-          suggestedFinishIso: '2026-12-23',
+          dueDateIso: defaultDueIso,
+          suggestedFinishIso: addDays(defaultDueIso, -2),
           isBlocker: false,
         },
   );

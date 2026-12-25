@@ -15,7 +15,7 @@ import { useStore } from './store';
 type Dialog =
   | { type: 'member'; id: string }
   | { type: 'task'; id: string }
-  | { type: 'taskForm'; id?: string }
+  | { type: 'taskForm'; id?: string; dueIso?: string }
   | { type: 'memberForm'; id?: string }
   | { type: 'projectForm'; isNew: boolean };
 
@@ -153,6 +153,7 @@ export function App() {
           tasks={project.tasks}
           members={project.members}
           onSelectTask={(t) => openTask(t.id)}
+          onAddTask={(dueIso) => setDialog({ type: 'taskForm', dueIso })}
         />
       )}
 
@@ -162,6 +163,12 @@ export function App() {
           members={project.members}
           onSelectTask={(t) => openTask(t.id)}
           onChangeStage={changeStage}
+          onAddTask={openNewTask}
+          onEditTask={(id) => setDialog({ type: 'taskForm', id })}
+          onDeleteTask={deleteTask}
+          onAddMember={openNewMember}
+          onEditMember={(id) => setDialog({ type: 'memberForm', id })}
+          onDeleteMember={deleteMember}
         />
       )}
 
@@ -195,6 +202,7 @@ export function App() {
           key={editing?.id ?? 'new'}
           members={project.members}
           task={editing}
+          defaultDueIso={dialog.dueIso}
           onClose={() => (editing ? openTask(editing.id) : close())}
           onSubmit={(input) => {
             if (editing) {

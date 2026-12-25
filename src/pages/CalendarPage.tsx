@@ -1,18 +1,25 @@
 import { useMemo, useState } from 'react';
-import { CalendarDays, CheckCircle2, Flag, Zap } from 'lucide-react';
+import {
+  CalendarDays,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Flag,
+  Plus,
+  Zap,
+} from 'lucide-react';
+import { BTN, BTN_ICON, BTN_PRIMARY } from '../components/ui';
 import { STAGE_META, type Member, type Task } from '../data';
+import { toIso, todayIso } from '../date';
 
 interface CalendarPageProps {
   tasks: Task[];
   members: Member[];
   onSelectTask: (task: Task) => void;
+  onAddTask: (dueIso: string) => void;
 }
 
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-// December 2026 starts on Tuesday (index 2) and has 31 days
-const DEC_2026_OFFSET = 2;
-const DEC_2026_DAYS = 31;
 
 function TaskChip({ task, kind }: { task: Task; kind: 'deadline' | 'suggested' }) {
   const isDone = task.stage === 'DONE';
@@ -41,22 +48,39 @@ export function CalendarPage({
   tasks,
   members,
   onSelectTask,
+  onAddTask,
 }: CalendarPageProps) {
-  const [selectedIso, setSelectedIso] = useState<string>('2026-12-25');
+  const today = todayIso();
+  const [selectedIso, setSelectedIso] = useState(today);
+  const [month, setMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
   const memberMap = useMemo(
     () => new Map(members.map((m) => [m.id, m])),
     [members],
   );
 
   const cells = useMemo(() => {
-    const blanks = Array.from({ length: DEC_2026_OFFSET }, () => null);
-    const days = Array.from({ length: DEC_2026_DAYS }, (_, i) => i + 1);
-    const trailing = (7 - ((blanks.length + days.length) % 7)) % 7;
+    const offset = month.getDay();
+    const count = new Date(
+      month.getFullYear(),
+      month.getMonth() + 1,
+      0,
+    ).getDate();
+    const blanks = Array.from({ length: offset }, () => null);
+    const days = Array.from({ length: count }, (_, i) => i + 1);
+    const trailing = (7 - ((offset + count) % 7)) % 7;
     return [...blanks, ...days, ...Array.from({ length: trailing }, () => null)];
-  }, []);
+  }, [month]);
 
-  const toIso = (day: number) =>
-    `2026-12-${String(day).padStart(2, '0')}`;
+  /** Move to another month and select its first day. */
+  const showMonth = (next: Date) => {
+    setMonth(next);
+    setSelectedIso(toIso(next));
+  };
+  const shiftMonth = (by: number) =>
+    showMonth(new Date(month.getFullYear(), month.getMonth() + by, 1));
 
   const selectedDayTasks = useMemo(() => {
     return {
@@ -71,8 +95,40 @@ export function CalendarPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-(--ikea-blue-dark) flex items-center gap-2.5">
           <CalendarDays className="h-7 w-7 text-(--ikea-blue)" />
-          <span>December 2026</span>
+          <span>
+            {month.toLocaleString('en-US', { month: 'long', year: 'numeric' })}
+          </span>
         </h1>
+
+        <div className="flex items-center gap-1.5 text-xs">
+          <button
+            type="button"
+            aria-label="Previous month"
+            onClick={() => shiftMonth(-1)}
+            className={BTN_ICON}
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const now = new Date();
+              setMonth(new Date(now.getFullYear(), now.getMonth(), 1));
+              setSelectedIso(today);
+            }}
+            className={BTN}
+          >
+            Today
+          </button>
+          <button
+            type="button"
+            aria-label="Next month"
+            onClick={() => shiftMonth(1)}
+            className={BTN_ICON}
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
           <span className="craft-pill rounded-full px-3 py-1 inline-flex items-center gap-1.5 hatch-deadline">
@@ -114,7 +170,9 @@ export function CalendarPage({
               );
             }
 
-            const iso = toIso(day);
+            const iso = toIso(
+              new Date(month.getFullYear(), month.getMonth(), day),
+            );
             const dueTasks = tasks.filter((t) => t.dueDateIso === iso);
             const suggestedTasks = tasks.filter(
               (t) => t.suggestedFinishIso === iso,
@@ -141,7 +199,7 @@ export function CalendarPage({
               >
                 <span
                   className={`mono text-xs sm:text-sm font-extrabold inline-flex h-6 w-6 items-center justify-center rounded-full ${
-                    iso === '2026-12-25'
+                    iso === today
                       ? 'bg-(--status-red) text-white'
                       : isSelected
                         ? 'bg-(--ikea-blue) text-white'
@@ -163,6 +221,16 @@ export function CalendarPage({
             );
           })}
         </div>
+      </div>
+
+      <div className="flex justify-end text-xs">
+        <button
+          type="button"
+          onClick={() => onAddTask(selectedIso)}
+          className={BTN_PRIMARY}
+        >
+          <Plus className="h-4 w-4" /> Add task on {selectedIso}
+        </button>
       </div>
 
       {/* Selected Day Agenda Card */}
