@@ -24,6 +24,13 @@ export interface TaskInput {
   isBlocker: boolean;
 }
 
+function nextNumber(p: TeamProject): number {
+  return Math.max(
+    p.nextTaskNumber ?? 101,
+    ...p.tasks.map((t) => (Number(t.code.replace('GT-', '')) || 0) + 1),
+  );
+}
+
 function loadProjects(): TeamProject[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
@@ -72,11 +79,12 @@ export function useStore() {
 
     createTask(input: TaskInput): Task {
       const assignee = project.members.find((m) => m.id === input.assigneeId);
-      const idx = project.tasks.length;
+      const number = nextNumber(project);
+      const idx = number - 101;
       const created: Task = {
         ...input,
         id: `t-${Date.now()}`,
-        code: `GT-${101 + idx}`,
+        code: `GT-${number}`,
         title: input.title.trim(),
         description:
           input.description.trim() || 'New task added to the board.',
@@ -88,8 +96,32 @@ export function useStore() {
         tilt: TILTS[idx % TILTS.length]!,
         comments: [],
       };
-      updateProject((p) => ({ ...p, tasks: [...p.tasks, created] }));
+      updateProject((p) => ({
+        ...p,
+        tasks: [...p.tasks, created],
+        nextTaskNumber: number + 1,
+      }));
       return created;
+    },
+
+    editTask(taskId: string, input: TaskInput) {
+      const member = project.members.find((m) => m.id === input.assigneeId);
+      updateTask(taskId, (t) => ({
+        ...t,
+        ...input,
+        title: input.title.trim(),
+        description: input.description.trim(),
+        hours: Math.max(1, Number(input.hours) || 1),
+        division: member?.division ?? t.division,
+      }));
+    },
+
+    deleteTask(taskId: string) {
+      updateProject((p) => ({
+        ...p,
+        nextTaskNumber: nextNumber(p),
+        tasks: p.tasks.filter((t) => t.id !== taskId),
+      }));
     },
 
     setStage(taskId: string, stage: TaskStage) {

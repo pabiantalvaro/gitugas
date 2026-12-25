@@ -1,35 +1,55 @@
 import { useState } from 'react';
-import type { Member } from '../data';
+import type { Member, Priority, Task } from '../data';
 import type { TaskInput } from '../store';
 import { Modal } from './Modal';
 import { BTN, BTN_PRIMARY, FIELD } from './ui';
 
 interface TaskFormDialogProps {
   members: Member[];
+  /** Present when editing an existing task. */
+  task?: Task;
   onSubmit: (input: TaskInput) => void;
   onClose: () => void;
 }
 
 export function TaskFormDialog({
   members,
+  task,
   onSubmit,
   onClose,
 }: TaskFormDialogProps) {
-  const [form, setForm] = useState<TaskInput>({
-    title: '',
-    description: '',
-    assigneeId: members[0]?.id ?? '',
-    priority: 'MEDIUM',
-    hours: 4,
-    dueDateIso: '2026-12-25',
-    suggestedFinishIso: '2026-12-23',
-    isBlocker: false,
-  });
+  const [form, setForm] = useState<TaskInput>(() =>
+    task
+      ? {
+          title: task.title,
+          description: task.description,
+          assigneeId: task.assigneeId,
+          priority: task.priority,
+          hours: task.hours,
+          dueDateIso: task.dueDateIso,
+          suggestedFinishIso: task.suggestedFinishIso,
+          isBlocker: task.isBlocker,
+        }
+      : {
+          title: '',
+          description: '',
+          assigneeId: members[0]?.id ?? '',
+          priority: 'MEDIUM',
+          hours: 4,
+          dueDateIso: '2026-12-25',
+          suggestedFinishIso: '2026-12-23',
+          isBlocker: false,
+        },
+  );
   const set = <K extends keyof TaskInput>(key: K, value: TaskInput[K]) =>
     setForm((f) => ({ ...f, [key]: value }));
 
   return (
-    <Modal title="Pin a New Task!" onClose={onClose}>
+    <Modal
+      title={task ? 'Edit Task' : 'Pin a New Task!'}
+      eyebrow={task?.code}
+      onClose={onClose}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -64,11 +84,24 @@ export function TaskFormDialog({
               onChange={(e) => set('assigneeId', e.target.value)}
               className={FIELD}
             >
+              <option value="">Unassigned</option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name} ({m.division})
                 </option>
               ))}
+            </select>
+          </label>
+          <label className="space-y-1">
+            <span className="font-extrabold">Priority</span>
+            <select
+              value={form.priority}
+              onChange={(e) => set('priority', e.target.value as Priority)}
+              className={FIELD}
+            >
+              <option value="HIGH">High</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="LOW">Low</option>
             </select>
           </label>
           <label className="space-y-1">
@@ -116,7 +149,7 @@ export function TaskFormDialog({
             Cancel
           </button>
           <button type="submit" className={BTN_PRIMARY}>
-            Pin Task!
+            {task ? 'Save' : 'Pin Task!'}
           </button>
         </div>
       </form>

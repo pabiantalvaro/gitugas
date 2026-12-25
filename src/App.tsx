@@ -13,7 +13,7 @@ import { useStore } from './store';
 type Dialog =
   | { type: 'member'; id: string }
   | { type: 'task'; id: string }
-  | { type: 'taskForm' };
+  | { type: 'taskForm'; id?: string };
 
 export function App() {
   const store = useStore();
@@ -36,6 +36,15 @@ export function App() {
   const openTask = (id: string) => setDialog({ type: 'task', id });
   const openNewTask = () => setDialog({ type: 'taskForm' });
 
+  const deleteTask = (id: string) => {
+    const target = project.tasks.find((t) => t.id === id);
+    if (!target || !window.confirm(`Delete ${target.code} "${target.title}"?`))
+      return;
+    store.deleteTask(id);
+    close();
+    showToast(`${target.code} deleted`);
+  };
+
   const changeStage = (taskId: string, stage: TaskStage) => {
     store.setStage(taskId, stage);
     showToast(`Moved to ${STAGE_META[stage].label}`);
@@ -47,6 +56,11 @@ export function App() {
       : undefined;
   const task =
     dialog?.type === 'task'
+      ? project.tasks.find((t) => t.id === dialog.id)
+      : undefined;
+
+  const editing =
+    dialog?.type === 'taskForm'
       ? project.tasks.find((t) => t.id === dialog.id)
       : undefined;
 
@@ -121,18 +135,28 @@ export function App() {
           members={project.members}
           store={store}
           onChangeStage={changeStage}
+          onEdit={() => setDialog({ type: 'taskForm', id: task.id })}
+          onDelete={() => deleteTask(task.id)}
           onClose={close}
         />
       )}
 
       {dialog?.type === 'taskForm' && (
         <TaskFormDialog
+          key={editing?.id ?? 'new'}
           members={project.members}
-          onClose={close}
+          task={editing}
+          onClose={() => (editing ? openTask(editing.id) : close())}
           onSubmit={(input) => {
-            const created = store.createTask(input);
-            close();
-            showToast(`${created.code} pinned to board!`);
+            if (editing) {
+              store.editTask(editing.id, input);
+              openTask(editing.id);
+              showToast(`${editing.code} saved`);
+            } else {
+              const created = store.createTask(input);
+              close();
+              showToast(`${created.code} pinned to board!`);
+            }
           }}
         />
       )}

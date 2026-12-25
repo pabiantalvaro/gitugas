@@ -48,6 +48,8 @@ export interface TeamProject {
   subtitle: string;
   members: Member[];
   tasks: Task[];
+  /** Next GT-n code, so deleted codes are never reused. */
+  nextTaskNumber?: number;
 }
 
 export const STAGE_META: Record<

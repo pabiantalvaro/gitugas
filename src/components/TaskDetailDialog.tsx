@@ -1,15 +1,17 @@
 import { useState } from 'react';
-import { MessageSquare, Send } from 'lucide-react';
+import { MessageSquare, Pencil, Send, Trash2 } from 'lucide-react';
 import type { Member, Task, TaskStage } from '../data';
 import type { Store } from '../store';
 import { Modal } from './Modal';
-import { FIELD } from './ui';
+import { BTN, BTN_DANGER, FIELD } from './ui';
 
 interface TaskDetailDialogProps {
   task: Task;
   members: Member[];
   store: Store;
   onChangeStage: (taskId: string, stage: TaskStage) => void;
+  onEdit: () => void;
+  onDelete: () => void;
   onClose: () => void;
 }
 
@@ -18,6 +20,8 @@ export function TaskDetailDialog({
   members,
   store,
   onChangeStage,
+  onEdit,
+  onDelete,
   onClose,
 }: TaskDetailDialogProps) {
   const [commentText, setCommentText] = useState('');
@@ -32,6 +36,18 @@ export function TaskDetailDialog({
         <p className="text-sm text-(--ink-muted) leading-relaxed">
           {task.description}
         </p>
+        <p className="mono text-[11px] text-(--ink-muted)">
+          {task.priority} priority · {task.hours}h · due {task.dueDateIso} ·
+          suggested {task.suggestedFinishIso}
+        </p>
+        <div className="flex justify-end gap-2">
+          <button type="button" onClick={onEdit} className={BTN}>
+            <Pencil className="h-3.5 w-3.5" /> Edit
+          </button>
+          <button type="button" onClick={onDelete} className={BTN_DANGER}>
+            <Trash2 className="h-3.5 w-3.5" /> Delete
+          </button>
+        </div>
 
         <div className="grid grid-cols-2 gap-3">
           <label className="space-y-1">
@@ -41,6 +57,7 @@ export function TaskDetailDialog({
               onChange={(e) => store.reassign(task.id, e.target.value)}
               className={FIELD}
             >
+              <option value="">Unassigned</option>
               {members.map((m) => (
                 <option key={m.id} value={m.id}>
                   {m.name} ({m.division})
