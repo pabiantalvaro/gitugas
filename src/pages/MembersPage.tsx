@@ -131,7 +131,7 @@ export function MembersPage({
               <button
                 type="button"
                 onClick={() => onSelectMember(member)}
-                className="group relative w-full h-[140px] rounded-2xl border-[2.5px] border-(--ikea-blue-dark) shadow-[4px_4px_0_#003366] text-left flex items-end justify-between overflow-visible transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#003366] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ikea-blue-dark)"
+                className="group relative w-full h-35 rounded-2xl border-[2.5px] border-(--ikea-blue-dark) shadow-[4px_4px_0_#003366] text-left flex items-end justify-between overflow-visible transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[6px_6px_0_#003366] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-(--ikea-blue-dark)"
                 style={{ backgroundColor: cardColor }}
               >
                 {/* Huge outlined white % behind the portrait (z-0) */}
@@ -172,7 +172,7 @@ export function MembersPage({
                   <img
                     src={avatarUrl(member.avatar ?? AVATARS[idx % AVATARS.length]!)}
                     alt={member.name}
-                    className="h-[214px] w-auto object-contain object-bottom select-none transition-transform duration-200 group-hover:scale-[1.03]"
+                    className="h-53.5 w-auto object-contain object-bottom select-none transition-transform duration-200 group-hover:scale-[1.03]"
                   />
                 </div>
 

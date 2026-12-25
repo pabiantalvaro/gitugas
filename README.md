@@ -10,6 +10,16 @@
 
 ---
 
+## Anggota Tim
+
+| Nama | Peran | Status | Universitas |
+| --- | --- | --- | --- |
+| Fabian Alvaro Muhammad | UI/UX Researcher | Ketua Tim | Universitas Indonesia |
+| Aldebaran Rahman Adhitya | DevOps Engineer | Anggota 1 | Universitas Indonesia |
+| Muhammad Garuda Kusuma Putra | Backend Engineer | Anggota 2 | Universitas Indonesia |
+
+---
+
 ## Ringkasan Masalah & Solusi
 
 Dalam proyek tim lintas divisi (*code*, *ui/ux*, *qa & docs*, *strategy*), tim sering mengalami tiga kendala utama:
@@ -91,8 +101,6 @@ Dalam proyek tim lintas divisi (*code*, *ui/ux*, *qa & docs*, *strategy*), tim s
 
 ```text
 gitugas/
-├── .github/workflows/
-│   └── deploy.yml          # Pipeline CI/CD build & deploy ke GitHub Pages
 ├── public/avatars/         # Aset gambar avatar anggota tim
 ├── src/
 │   ├── components/
@@ -143,19 +151,15 @@ npm run preview   # Pratinjau hasil build produksi secara lokal
 
 ---
 
-## Deployment (Cloudflare Workers & GitHub Pages)
+## Deployment (Cloudflare Workers)
 
 Konfigurasi Vite menggunakan `base: './'` dan seluruh aset di `public/avatars/` dirujuk melalui `import.meta.env.BASE_URL`, sehingga hasil build (`dist/`) berjalan mulus baik di root domain maupun subpath:
 
-### Cloudflare Workers (Aktif)
 ```bash
 npm run build
 cf deploy ./dist
 ```
 Live URL: https://gitugas.aldebaran26adhitya.workers.dev
-
-### GitHub Pages (Alternatif via GitHub Actions)
-Repositori ini juga menyertakan workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Pemilik repositori cukup membuka **Settings → Pages → Build and deployment → Source** dan memilih **GitHub Actions**.
 
 ---
 
