@@ -122,7 +122,7 @@ export function MembersPage({
               >
                 {/* Left Column: Huge bold % + name & division */}
                 <div className="flex flex-col justify-between h-full gap-4 z-10 min-w-0">
-                  <div className="font-display text-5xl sm:text-[54px] font-extrabold leading-none tracking-tight text-(--ikea-blue-dark) mono -mt-7 drop-shadow-[2px_2px_0_#FFDA1A]">
+                  <div className="font-display text-5xl sm:text-[54px] font-extrabold leading-none tracking-tight text-(--ikea-blue-dark) mono drop-shadow-[2px_2px_0_#FFDA1A]">
                     {pct}%
                   </div>
                   <div className="min-w-0">

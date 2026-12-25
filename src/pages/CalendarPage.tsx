@@ -14,6 +14,29 @@ const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DEC_2026_OFFSET = 2;
 const DEC_2026_DAYS = 31;
 
+function TaskChip({ task, kind }: { task: Task; kind: 'deadline' | 'suggested' }) {
+  const isDone = task.stage === 'DONE';
+  const Icon = isDone ? CheckCircle2 : kind === 'deadline' ? Flag : Zap;
+  const label = kind === 'deadline' ? 'Deadline' : 'Suggested Finish';
+  const tone = isDone
+    ? 'bg-(--status-green-bg) text-green-800 border-(--status-green)'
+    : kind === 'deadline'
+      ? 'bg-(--ikea-blue) text-white border-(--ikea-blue)'
+      : 'bg-amber-300 text-slate-950 border-(--ikea-blue-dark)';
+
+  return (
+    <span
+      className={`inline-flex items-center gap-0.5 px-1 sm:px-1.5 py-0.5 rounded border text-[10px] font-bold max-w-full ${tone}`}
+      title={`${label}${isDone ? ' (done)' : ''}: ${task.title}`}
+    >
+      <Icon className="h-2.5 w-2.5 shrink-0 hidden sm:inline" />
+      {/* Phone cells are too narrow for the prefix: show the number only */}
+      <span className="sm:hidden">{task.code.replace('GT-', '')}</span>
+      <span className="hidden sm:inline">{task.code}</span>
+    </span>
+  );
+}
+
 export function CalendarPage({
   tasks,
   members,
@@ -28,7 +51,8 @@ export function CalendarPage({
   const cells = useMemo(() => {
     const blanks = Array.from({ length: DEC_2026_OFFSET }, () => null);
     const days = Array.from({ length: DEC_2026_DAYS }, (_, i) => i + 1);
-    return [...blanks, ...days];
+    const trailing = (7 - ((blanks.length + days.length) % 7)) % 7;
+    return [...blanks, ...days, ...Array.from({ length: trailing }, () => null)];
   }, []);
 
   const toIso = (day: number) =>
@@ -96,8 +120,9 @@ export function CalendarPage({
               (t) => t.suggestedFinishIso === iso,
             );
             const isSelected = selectedIso === iso;
-            const hasDue = dueTasks.length > 0;
-            const hasSug = suggestedTasks.length > 0;
+            // Finished work no longer hatches the day as pending.
+            const hasDue = dueTasks.some((t) => t.stage !== 'DONE');
+            const hasSug = suggestedTasks.some((t) => t.stage !== 'DONE');
 
             return (
               <button
@@ -128,24 +153,10 @@ export function CalendarPage({
 
                 <div className="flex flex-wrap gap-1 mt-1">
                   {dueTasks.map((t) => (
-                    <span
-                      key={`d-${t.id}`}
-                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-(--ikea-blue) text-white text-[10px] font-bold truncate max-w-full"
-                      title={`Deadline: ${t.title}`}
-                    >
-                      <Flag className="h-2.5 w-2.5 shrink-0 hidden sm:inline" />
-                      <span className="truncate">{t.code}</span>
-                    </span>
+                    <TaskChip key={`d-${t.id}`} task={t} kind="deadline" />
                   ))}
                   {suggestedTasks.map((t) => (
-                    <span
-                      key={`s-${t.id}`}
-                      className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-300 text-slate-950 border border-(--ikea-blue-dark) text-[10px] font-bold truncate max-w-full"
-                      title={`Suggested Finish: ${t.title}`}
-                    >
-                      <Zap className="h-2.5 w-2.5 shrink-0 hidden sm:inline" />
-                      <span className="truncate">{t.code}</span>
-                    </span>
+                    <TaskChip key={`s-${t.id}`} task={t} kind="suggested" />
                   ))}
                 </div>
               </button>

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare, Send, X } from 'lucide-react';
 import { AppShell, type PageRoute } from './components/AppShell';
 import {
@@ -67,6 +67,11 @@ export function App() {
     suggestedFinishIso: '2026-12-23',
     isBlocker: false,
   });
+
+  // Each tab starts at the top instead of inheriting the last scroll offset.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, [page]);
 
   useEffect(() => {
     try {
