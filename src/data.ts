@@ -13,6 +13,7 @@ export interface Member {
   skinColor: string;
   bgTint: string;
   hasGlasses?: boolean;
+  avatarUrl?: string;
 }
 
 export interface TaskComment {
@@ -80,14 +81,15 @@ export const SEED_PROJECTS: TeamProject[] = [
       },
       {
         id: 'm-bian',
-        name: 'bian',
+        name: 'Sue Storm',
         division: 'ui/ux',
-        roleLabel: 'UI/UX Designer',
+        roleLabel: 'Frontend & UI/UX',
         capacityHours: 16,
         shirtColor: '#F59E0B',
         hairColor: '#3B2314',
         skinColor: '#EBB990',
         bgTint: '#FEF9C3',
+        avatarUrl: '/avatars/sue-storm.png',
       },
       {
         id: 'm-garuda',
