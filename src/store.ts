@@ -239,6 +239,30 @@ export function useStore() {
       }));
     },
 
+    createProject(name: string, subtitle: string) {
+      const created: TeamProject = {
+        id: `p-${Date.now()}`,
+        name,
+        subtitle,
+        members: [],
+        tasks: [],
+      };
+      setProjects((prev) => [...prev, created]);
+      setActiveProjectId(created.id);
+    },
+
+    editProject(name: string, subtitle: string) {
+      updateProject((p) => ({ ...p, name, subtitle }));
+    },
+
+    /** The last project is kept: the app always needs one to show. */
+    deleteProject() {
+      const rest = projects.filter((p) => p.id !== project.id);
+      if (rest.length === 0) return;
+      setProjects(rest);
+      setActiveProjectId(rest[0]!.id);
+    },
+
     resetDemo() {
       setProjects(migrate(SEED_PROJECTS));
       setActiveProjectId(SEED_PROJECTS[0]!.id);

@@ -2,6 +2,7 @@ import { useLayoutEffect, useState } from 'react';
 import { AppShell, type PageRoute } from './components/AppShell';
 import { MemberDialog } from './components/MemberDialog';
 import { MemberFormDialog } from './components/MemberFormDialog';
+import { ProjectFormDialog } from './components/ProjectFormDialog';
 import { TaskDetailDialog } from './components/TaskDetailDialog';
 import { TaskFormDialog } from './components/TaskFormDialog';
 import { STAGE_META, type TaskStage } from './data';
@@ -15,7 +16,8 @@ type Dialog =
   | { type: 'member'; id: string }
   | { type: 'task'; id: string }
   | { type: 'taskForm'; id?: string }
-  | { type: 'memberForm'; id?: string };
+  | { type: 'memberForm'; id?: string }
+  | { type: 'projectForm'; isNew: boolean };
 
 export function App() {
   const store = useStore();
@@ -64,6 +66,18 @@ export function App() {
     showToast(`${target.name} removed`);
   };
 
+  const deleteProject = () => {
+    if (
+      !window.confirm(
+        `Delete "${project.name}" with its ${project.members.length} members and ${project.tasks.length} tasks?`,
+      )
+    )
+      return;
+    store.deleteProject();
+    close();
+    showToast(`${project.name} deleted`);
+  };
+
   const changeStage = (taskId: string, stage: TaskStage) => {
     store.setStage(taskId, stage);
     showToast(`Moved to ${STAGE_META[stage].label}`);
@@ -102,10 +116,18 @@ export function App() {
       }}
       onOpenNewTask={openNewTask}
       onResetDemo={() => {
+        if (
+          !window.confirm(
+            'Reset to demo data? Everything you added or changed will be lost.',
+          )
+        )
+          return;
         store.resetDemo();
         close();
         showToast('Demo data reset!');
       }}
+      onNewProject={() => setDialog({ type: 'projectForm', isNew: true })}
+      onEditProject={() => setDialog({ type: 'projectForm', isNew: false })}
     >
       {page === 'members' && (
         <MembersPage
@@ -204,6 +226,24 @@ export function App() {
               close();
             }
             showToast(`${input.name} saved`);
+          }}
+        />
+      )}
+
+      {dialog?.type === 'projectForm' && (
+        <ProjectFormDialog
+          project={dialog.isNew ? undefined : project}
+          onDelete={
+            !dialog.isNew && store.projects.length > 1
+              ? deleteProject
+              : undefined
+          }
+          onClose={close}
+          onSubmit={(name, subtitle) => {
+            if (dialog.isNew) store.createProject(name, subtitle);
+            else store.editProject(name, subtitle);
+            close();
+            showToast(`${name} saved`);
           }}
         />
       )}

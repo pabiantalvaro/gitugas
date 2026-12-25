@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, Plus, RotateCcw, User, Zap } from 'lucide-react';
+import {
+  ChevronDown,
+  FolderPlus,
+  Pencil,
+  Plus,
+  RotateCcw,
+  User,
+  Zap,
+} from 'lucide-react';
 import type { TeamProject } from '../data';
 
 export type PageRoute = 'members' | 'tasks' | 'calendar' | 'sheets';
@@ -14,6 +22,8 @@ interface AppShellProps {
   onSelectProject: (projectId: string) => void;
   onOpenNewTask: () => void;
   onResetDemo: () => void;
+  onNewProject: () => void;
+  onEditProject: () => void;
   children: ReactNode;
 }
 
@@ -34,6 +44,8 @@ export function AppShell({
   onSelectProject,
   onOpenNewTask,
   onResetDemo,
+  onNewProject,
+  onEditProject,
   children,
 }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -155,6 +167,28 @@ export function AppShell({
                   >
                     <Plus className="h-4 w-4 text-(--ikea-blue)" />
                     <span>New Task</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onNewProject();
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-(--ink) hover:bg-(--bg-yellow-soft) text-left"
+                  >
+                    <FolderPlus className="h-4 w-4 text-(--ikea-blue)" />
+                    <span>New Project</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onEditProject();
+                    }}
+                    className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold text-(--ink) hover:bg-(--bg-yellow-soft) text-left"
+                  >
+                    <Pencil className="h-4 w-4 text-(--ikea-blue)" />
+                    <span>Edit Project</span>
                   </button>
                   <button
                     type="button"
