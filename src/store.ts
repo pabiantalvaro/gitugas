@@ -146,8 +146,34 @@ export function useStore() {
         ...t,
         comments: [
           ...t.comments,
-          { id: `c-${Date.now()}`, author, text, ts: 'Just now' },
+          {
+            id: `c-${Date.now()}`,
+            author,
+            text,
+            ts: new Date().toLocaleString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit',
+            }),
+          },
         ],
+      }));
+    },
+
+    editComment(taskId: string, commentId: string, text: string) {
+      updateTask(taskId, (t) => ({
+        ...t,
+        comments: t.comments.map((c) =>
+          c.id === commentId ? { ...c, text } : c,
+        ),
+      }));
+    },
+
+    deleteComment(taskId: string, commentId: string) {
+      updateTask(taskId, (t) => ({
+        ...t,
+        comments: t.comments.filter((c) => c.id !== commentId),
       }));
     },
 

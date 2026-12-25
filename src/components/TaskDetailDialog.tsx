@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { MessageSquare, Pencil, Send, Trash2 } from 'lucide-react';
+import { Pencil, Trash2 } from 'lucide-react';
 import type { Member, Task, TaskStage } from '../data';
 import type { Store } from '../store';
+import { CommentList } from './CommentList';
 import { Modal } from './Modal';
 import { BTN, BTN_DANGER, FIELD } from './ui';
 
@@ -24,8 +24,6 @@ export function TaskDetailDialog({
   onDelete,
   onClose,
 }: TaskDetailDialogProps) {
-  const [commentText, setCommentText] = useState('');
-
   return (
     <Modal
       title={task.title}
@@ -99,49 +97,7 @@ export function TaskDetailDialog({
           </button>
         </div>
 
-        <div className="space-y-2 pt-2 border-t-2 border-dashed border-(--ikea-blue-dark)/20">
-          <p className="font-extrabold flex items-center gap-1.5">
-            <MessageSquare className="h-3.5 w-3.5 text-(--ikea-blue)" />
-            <span>Comments ({task.comments.length})</span>
-          </p>
-          {task.comments.map((c) => (
-            <div
-              key={c.id}
-              className="rounded-xl border border-(--ikea-blue-dark)/30 bg-white p-2.5"
-            >
-              <div className="flex justify-between text-[11px]">
-                <strong>{c.author}</strong>
-                <span className="mono text-(--ink-muted)">{c.ts}</span>
-              </div>
-              <p className="mt-0.5 text-xs">{c.text}</p>
-            </div>
-          ))}
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!commentText.trim()) return;
-              const author =
-                members.find((m) => m.id === task.assigneeId)?.name ?? 'team';
-              store.addComment(task.id, author, commentText.trim());
-              setCommentText('');
-            }}
-            className="flex gap-2"
-          >
-            <input
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              placeholder="Write a comment..."
-              className="flex-1 min-h-10 px-3 rounded-xl border-2 border-(--ikea-blue-dark) bg-white"
-            />
-            <button
-              type="submit"
-              aria-label="Send comment"
-              className="min-h-10 px-3.5 rounded-xl bg-(--ikea-blue) text-white border-2 border-(--ikea-blue-dark) inline-flex items-center"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          </form>
-        </div>
+        <CommentList task={task} members={members} store={store} />
       </div>
     </Modal>
   );
